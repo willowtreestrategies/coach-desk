@@ -14,7 +14,8 @@ const FOLLOWED = { id: 'i41003', name: 'Riley Moss', icu_permission: 'READ', icu
 const MANUAL = { id: '41004', name: 'Zoe Hart', icu_permission: 'WRITE', icu_coach: true };
 const TEXT = '- 4mi Z2 Pace';
 const FIT_FIXTURE = Buffer.from('mock FIT workout');
-const MODES = ['standard', 'runner-403', 'strava', 'partial-workout', 'cleanup-429', 'no-test-steps', 'edit-error', 'copy-error', 'file-workout'];
+const MODES = ['standard', 'runner-403', 'strava', 'partial-workout', 'cleanup-429', 'no-test-steps', 'edit-error', 'copy-error', 'file-workout', 'race-error'];
+const RACE_CATEGORIES = ['RACE_A', 'RACE_B', 'RACE_C'];
 
 function calendarDay(now, delta = 0){
   const day = new Date(now);
@@ -28,6 +29,7 @@ function session(now, mode){
     id, category: 'WORKOUT', type: 'Run', name, start_date_local: day(d) + 'T00:00:00',
     description: TEXT, distance: 6437.376, moving_time: 2180, ...copy
   });
+  const race = (id, d, name, category) => ({ id, category, name, type: 'Run', start_date_local: day(d) + 'T00:00:00' });
   const activity = (id, d, name, extra = {}) => ({
     id, start_date_local: day(d) + 'T08:12:00', type: 'Run', name, distance: 6437.376,
     moving_time: 2160, elapsed_time: 2175, average_heartrate: 147, icu_training_load: 46,
@@ -65,9 +67,11 @@ function session(now, mode){
       event(6107, 4, 'Weekend long run', {
         distance: 12000, start_date_local: day(4) + 'T08:30:00', end_date_local: day(5) + 'T00:00:00', uid: 'fixture-long-run'
       }),
-      event(6108, 2, 'Travel day', { category: 'NOTE', description: 'Out of town.' })
+      event(6108, 2, 'Travel day', { category: 'NOTE', description: 'Out of town.' }),
+      race(6301, 122, 'Spring marathon', 'RACE_A'), race(6302, -2, 'Autumn 10K', 'RACE_B'),
+      race(6303, 49, 'Cedar Half', 'RACE_C'), race(6304, 62, 'Winter 10K', 'RACE_B')
     ],
-    [SECOND.id]: [event(6105, -1, 'Trail easy'), event(6109, 4, 'Sunday steady')],
+    [SECOND.id]: [event(6105, -1, 'Trail easy'), event(6109, 4, 'Sunday steady'), race(6305, 0, 'Creek 5K', 'RACE_A')],
     [MANUAL.id]: []
   };
   if (mode === 'file-workout'){
@@ -170,21 +174,23 @@ async function eventRequest(req, res, url, state, profile, eventId, entry, downl
   if (req.method === 'POST' && !eventId){
     const body = await input(req);
     entry.body = body;
+    const isRace = RACE_CATEGORIES.includes(body.category);
     const fromFile = body.filename === 'workout.fit' && body.file_contents_base64 === FIT_FIXTURE.toString('base64');
-    if (!body.name || body.category !== 'WORKOUT' || !['Run', 'Swim'].includes(body.type) ||
+    if (!body.name || !['Run', 'Swim'].includes(body.type) ||
         !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(body.start_date_local) ||
-        !(body.description || fromFile || body.distance > 0 || body.moving_time > 0)){
-      return error(res, 400, 'Invalid workout');
+        (isRace ? body.type !== 'Run' : body.category !== 'WORKOUT' || !(body.description || fromFile || body.distance > 0 || body.moving_time > 0))){
+      return error(res, 400, 'Invalid event');
     }
     const previous = url.searchParams.get('upsertOnUid') === 'true' && body.uid && events.find(e => e.uid === body.uid);
     const doc = fromFile ? { steps: [{ duration: 600 }] } : workoutDoc(body.description || '');
     const { file_contents_base64, filename, ...calendarFields } = body;
-    const event = { ...calendarFields, id: previous?.id ?? state.nextEvent++, athlete_id: profile.id,
-      workout_doc: state.mode === 'no-test-steps' && profile.id === SELF.id ? { steps: [] } : doc };
+    const event = { ...calendarFields, id: previous?.id ?? state.nextEvent++, athlete_id: profile.id };
+    if (!isRace) event.workout_doc = state.mode === 'no-test-steps' && profile.id === SELF.id ? { steps: [] } : doc;
     if (previous) events[events.indexOf(previous)] = event;
     else events.push(event);
     if (state.mode === 'partial-workout' && profile.id === SECOND.id && !previous) return error(res, 503, 'Temporary failure');
     if (state.mode === 'copy-error' && body.name === 'Tuesday easy' && !previous) return error(res, 503, 'Temporary failure');
+    if (state.mode === 'race-error' && isRace && !previous) return error(res, 503, 'Temporary failure');
     // Exercise the app's single-event read when the POST omits workout_doc.
     const { workout_doc, ...sample } = event;
     return json(res, 200, profile.id === SELF.id ? sample : event);

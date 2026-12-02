@@ -218,6 +218,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .confirm{display:flex;gap:6px;align-items:center;font-size:13px}
 .athhead{display:flex;align-items:center;gap:14px;margin:6px 0 14px}
 .athhead .grow{flex:1;min-width:0}
+.race-line{display:block;color:var(--ink2);overflow-wrap:anywhere}
+.race-line b{color:var(--ink)}
+.acard .race-line{margin-top:10px;font-size:13.5px}
+.race-card{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.race-card h2{margin-bottom:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .two>*{min-width:0}
 @media (max-width:860px){.two{grid-template-columns:1fr}}
@@ -561,13 +566,15 @@ async function liveRoster(me, connection){
   }
   return [...list.values()];
 }
-const RESOURCE_LABELS = { activities: 'Activities', events: 'Calendar workouts', wellness: 'Wellness', comments: 'Comments' };
+const RACE_CATEGORIES = { RACE_A: 'A race', RACE_B: 'B race', RACE_C: 'C race' };
+const RESOURCE_LABELS = { activities: 'Activities', events: 'Calendar workouts', races: 'Upcoming races', wellness: 'Wellness', comments: 'Comments' };
 function resourcePaths(id, days, futureDays = 0){
   const t = today0(), oldest = ymd(addDays(t, -days)), newest = ymd(t);
   const prefix = athletePath(id);
   return {
     activities: prefix + '/activities?oldest=' + oldest + '&newest=' + ymd(addDays(t, 1)) + 'T00:00:00',
     events: prefix + '/events?oldest=' + oldest + '&newest=' + ymd(addDays(t, futureDays)) + '&category=WORKOUT',
+    races: prefix + '/events?oldest=' + newest + '&newest=9999-12-31&category=' + Object.keys(RACE_CATEGORIES).join(','),
     wellness: prefix + '/wellness?oldest=' + oldest + '&newest=' + newest
   };
 }
@@ -600,7 +607,7 @@ async function loadRunner(row, connection){
     .map(([key, result]) => [key, friendlyError(result.reason, 'runner')]));
   const name = athleteName(await profile || row, row.name);
   return {
-    id: row.id, name, activities, events: value('events', trimEv), wellness: value('wellness', trimW),
+    id: row.id, name, activities, events: [...value('events', trimEv), ...value('races', trimEv)], wellness: value('wellness', trimW),
     device: deviceOf(activities), messages: new Map(), pendingMessages: new Map(), errors
   };
 }
@@ -673,6 +680,8 @@ function derive(a){
   const runs = acts.filter(r => isRun(r) && !isStub(r));
   const ev = a.events.filter(e => e.category === 'WORKOUT' && e.start_date_local)
     .sort((x, y) => String(x.start_date_local).localeCompare(String(y.start_date_local)));
+  const upcomingRace = a.events.filter(e => Object.hasOwn(RACE_CATEGORIES, e.category) && dayKey(e.start_date_local) >= tk)
+    .sort((x, y) => x.start_date_local.localeCompare(y.start_date_local))[0];
 
   // match planned workouts to completed activities
   const pairs = new Map(), match = new Map(), used = new Set();
@@ -768,7 +777,7 @@ function derive(a){
   if (stravaStubs > 0) flags.push({ lvl: 'warning', title: 'Runs arriving via Strava', detail: `${stravaStubs} recent activit${stravaStubs > 1 ? 'ies' : 'y'} came through Strava, which doesn’t let apps read the details. Ask them to connect their watch directly in Intervals.icu.` });
   if (garminStubs > 0) flags.push({ lvl: 'warning', title: 'Garmin details unavailable', detail: 'Intervals.icu returned limited records for recent Garmin activities. Check the full activity in Intervals.icu.' });
   flags.sort((x, y) => LV[y.lvl].rank - LV[x.lvl].rank);
-  return { acts, runs, evInfo, actToEvent, last7, avg4, weeks, thisWeek, plannedWeek, done, missed, runsDone, runsMissed, usualPace, ctl, form, series, rhrNow, rhrBase, flags, plannedDistOf };
+  return { acts, runs, evInfo, actToEvent, upcomingRace, last7, avg4, weeks, thisWeek, plannedWeek, done, missed, runsDone, runsMissed, usualPace, ctl, form, series, rhrNow, rhrBase, flags, plannedDistOf };
 }
 function prepare(){
   if (!S.data) return;
@@ -792,7 +801,7 @@ function formInfo(d){
 function rng(seed){ let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 const DEMO = [
   { id: 'i90001', name: 'Maya Chen', device: 'Garmin Forerunner 265', source: 'GARMIN_CONNECT', hr: 148, easy: 9.4, rhr: 52, hrv: 68, scenario: 'spike',
-    week: [{ d: 1, k: 'easy', mi: 4 }, { d: 2, k: 'intervals', mi: 5 }, { d: 3, k: 'easy', mi: 3.5 }, { d: 5, k: 'easy', mi: 3.5 }, { d: 6, k: 'long', mi: 7 }] },
+    race: 'Riverfront Half', week: [{ d: 1, k: 'easy', mi: 4 }, { d: 2, k: 'intervals', mi: 5 }, { d: 3, k: 'easy', mi: 3.5 }, { d: 5, k: 'easy', mi: 3.5 }, { d: 6, k: 'long', mi: 7 }] },
   { id: 'i90002', name: 'Jordan Ellis', device: 'COROS PACE 3', source: 'COROS', hr: 152, easy: 8.9, rhr: 55, hrv: 61, scenario: 'missed',
     week: [{ d: 0, k: 'easy', mi: 4 }, { d: 2, k: 'threshold', mi: 6 }, { d: 3, k: 'easy', mi: 4 }, { d: 5, k: 'strides', mi: 4 }, { d: 6, k: 'long', mi: 8 }] },
   { id: 'i90003', name: 'Priya Raman', device: 'Suunto Race S', source: 'SUUNTO', hr: 145, easy: 8.5, rhr: 49, hrv: 74, scenario: 'good',
@@ -827,6 +836,7 @@ function loadDemo(){
   let evId = 5000;
   const athletes = DEMO.map((p, idx) => {
     const activities = [], events = [], wellness = [], messages = new Map();
+    if (p.race) events.push({ id: 'demo-race-' + p.id, category: 'RACE_A', type: 'Run', name: p.race, start_date_local: ymd(addDays(t, 42)) + 'T00:00:00' });
     for (let d = new Date(start); d <= end; d = addDays(d, 1)){
       const dow = (d.getDay() + 6) % 7, k = ymd(d), diff = daysBetween(t, d), wk = Math.floor(daysBetween(start, d) / 7);
       for (const w of p.week){
@@ -1040,6 +1050,12 @@ function runnerErrors(a){
   }
   return [...problems].map(([message, labels]) => `<span class="banner">${ic('alert', 16)}<span><b>${labels.join(', ')} unavailable.</b> ${esc(message)}</span></span>`).join('');
 }
+function raceLine(event){
+  const day = dayKey(event.start_date_local), date = parseYmd(day), today = today0();
+  const weeks = Math.ceil(daysBetween(today, date) / 7);
+  const label = date.getFullYear() === today.getFullYear() ? shortDate(day) : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  return `<span class="race-line"><b>${esc(event.name || 'Race')}</b> · <time datetime="${esc(day)}">${esc(label)}</time> · ${weeks} week${weeks === 1 ? '' : 's'} to go</span>`;
+}
 function athleteCard(a){
   const d = a.d, tk = ymd(today0());
   const todays = d.evInfo.filter(i => i.day === tk);
@@ -1055,6 +1071,7 @@ function athleteCard(a){
   return `<button class="card acard" data-act="athlete" data-id="${esc(a.id)}" aria-label="Open ${esc(a.name)}">
     <span class="ahead">${avatar(a)}<span style="flex:1;min-width:0"><span class="nm">${esc(a.name)}</span><br><span class="dv">${esc(a.device || 'No watch data yet')}</span></span>${ic('next', 16)}</span>
     ${runnerErrors(a)}
+    ${d.upcomingRace ? raceLine(d.upcomingRace) : ''}
     <span class="today" style="display:block"><span class="lbl" style="display:block">Today</span>${today}</span>
     <span class="kv"><span>This week</span><b>${a.errors.activities ? '—' : dist(d.thisWeek)} / ${pw ? dist(pw) : '—'} ${U().label}</b></span>
     ${complete ? `<span class="bar" style="display:block" role="img" aria-label="${Math.round(pct)}% of planned weekly distance"><i style="width:${pct}%"></i></span>` : ''}
@@ -1125,6 +1142,9 @@ function renderAthlete(){
   <div class="athhead">${avatar(a, 'lg')}<div class="grow"><h1 style="margin:0">${esc(a.name)}</h1><div class="small muted">${ic('watch', 14)} ${esc(a.device || 'No watch data yet')}</div></div>
     <button class="btn primary" data-act="plan-for" data-id="${esc(a.id)}">${ic('plus')} Plan workout</button></div>
   ${runnerErrors(a)}
+  <section class="card race-card" aria-labelledby="race-heading"><div><h2 id="race-heading">Upcoming race</h2>
+    ${d.upcomingRace ? raceLine(d.upcomingRace) : a.errors.races ? '' : '<span class="muted small">No upcoming race</span>'}</div>
+    <button class="btn sm" data-act="add-race" data-ath="${esc(a.id)}" ${S.busy || S.loading ? 'disabled' : ''}>${ic('plus', 14)} Add race</button></section>
   ${d.flags.length ? `<div class="card" style="margin-bottom:12px">${d.flags.map(f => `<div class="flagrow" style="cursor:default"><span class="ico-c" style="--c:${LV[f.lvl].c}">${ic(LV[f.lvl].icon, 18)}</span><span><span class="t">${esc(f.title)}</span><br><span class="d"><b>${f.lvl[0].toUpperCase() + f.lvl.slice(1)}</b> · ${esc(f.detail)}</span></span></div>`).join('')}</div>` : ''}
   <div class="tiles">
     <div class="tile"><div class="k">Last 7 days</div><div class="v">${a.errors.activities ? '—' : dist(d.last7)}<small> ${U().label}</small></div><div class="s">${a.errors.activities ? 'Runs unavailable' : `4-week avg ${dist(d.avg4)} ${U().label}/wk`}</div></div>
@@ -1468,12 +1488,7 @@ function openSingleCopy(athId, evId){
       <div class="actions"><button type="button" class="btn ghost" data-act="close-calendar">Cancel</button><button class="btn primary" type="submit">Preview copy</button></div>
     </fieldset><p class="small result" role="alert" hidden></p></form>`, form => {
     const ids = new FormData(form).getAll('runner'), targets = runners.filter(a => ids.includes(a.id));
-    if (!targets.length){
-      const result = $('.result', form);
-      result.hidden = false;
-      result.textContent = 'Pick at least one runner.';
-      return;
-    }
+    if (!targets.length) return showCalendarError(form, 'Pick at least one runner.');
     showCopyPreview(targets.map(a => workoutCopy(source, a, event, 0)), 'Preview workout copy');
   });
 }
@@ -1534,11 +1549,35 @@ async function saveWorkoutCopies(copies, form){
     render();
   }
 }
-async function saveWorkoutEdit(a, e, form){
-  const fields = new FormData(form), date = fields.get('date'), name = fields.get('name').trim(), steps = fields.get('steps');
-  const result = $('.result', form), submit = $('button[type="submit"]', form), fieldset = $('fieldset', form);
+function showCalendarError(form, message){
+  const result = $('.result', form);
+  result.textContent = message;
   result.hidden = false;
-  if (!name){ result.textContent = 'Enter a workout name.'; $('#edit-name', form).focus(); return; }
+}
+async function saveCalendarChange(form, pendingLabel, successMessage, save){
+  const result = $('.result', form), submit = $('button[type="submit"]', form), fieldset = $('fieldset', form);
+  const initialLabel = submit.textContent;
+  S.busy = 'calendar';
+  fieldset.disabled = true;
+  result.hidden = true;
+  submit.textContent = pendingLabel;
+  try {
+    await save();
+    $('#calendar-dialog').close();
+    toast(successMessage);
+  } catch (e) {
+    showCalendarError(form, friendlyError(e, 'runner', true));
+  } finally {
+    S.busy = '';
+    fieldset.disabled = false;
+    submit.textContent = initialLabel;
+    if ($('#calendar-dialog').open) submit.focus({ preventScroll: true });
+    else { prepare(); render(); }
+  }
+}
+function saveWorkoutEdit(a, e, form){
+  const fields = new FormData(form), date = fields.get('date'), name = fields.get('name').trim(), steps = fields.get('steps');
+  if (!name){ showCalendarError(form, 'Enter a workout name.'); $('#edit-name', form).focus(); return; }
   const changes = {};
   const days = daysBetween(parseYmd(e.start_date_local), parseYmd(date));
   if (days){
@@ -1548,11 +1587,7 @@ async function saveWorkoutEdit(a, e, form){
   if (name !== (e.name || 'Workout').trim()) changes.name = name;
   if (steps !== (e.description || '').replace(/\r\n?/g, '\n')) changes.description = steps;
   if (!Object.keys(changes).length){ $('#calendar-dialog').close(); return; }
-  S.busy = 'edit';
-  fieldset.disabled = true;
-  result.hidden = true;
-  submit.textContent = 'Saving…';
-  try {
+  return saveCalendarChange(form, 'Saving…', isDemo() ? 'Demo workout updated.' : 'Workout updated.', async () => {
     let updated;
     if (isDemo()){
       updated = { ...e, ...changes };
@@ -1566,18 +1601,27 @@ async function saveWorkoutEdit(a, e, form){
       updated = trimEv(updated);
     }
     a.events = a.events.map(item => item === e ? updated : item);
-    $('#calendar-dialog').close();
-    toast(isDemo() ? 'Demo workout updated.' : 'Workout updated.');
-  } catch (err) {
-    result.hidden = false;
-    result.textContent = friendlyError(err, 'runner', true);
-  } finally {
-    S.busy = '';
-    fieldset.disabled = false;
-    submit.textContent = 'Save changes';
-    if ($('#calendar-dialog').open) submit.focus({ preventScroll: true });
-    else { prepare(); render(); }
-  }
+  });
+}
+function openRaceEditor(athId){
+  const a = byId(athId);
+  if (!a || S.busy || S.loading) return;
+  let revision, uid;
+  showCalendarDialog(`<h2 id="calendar-title">Add race</h2><p class="sub">${esc(a.name)}</p>
+    <form><fieldset>
+      <label class="f" for="race-name">Race name</label><input type="text" id="race-name" name="name" required autofocus>
+      <label class="f" for="race-date">Date</label><input type="date" id="race-date" name="date" required>
+      <label class="f" for="race-category">Race priority</label><select id="race-category" name="category">${Object.entries(RACE_CATEGORIES).map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}</select>
+      <div class="actions"><button type="button" class="btn ghost" data-act="close-calendar">Cancel</button><button type="submit" class="btn primary">Add race</button></div>
+    </fieldset><p class="small result" role="alert" hidden></p></form>`, form => {
+    const fields = new FormData(form), name = fields.get('name').trim();
+    if (!name){ showCalendarError(form, 'Enter a race name.'); $('#race-name', form).focus(); return; }
+    const body = { category: fields.get('category'), type: 'Run', name, start_date_local: fields.get('date') + 'T00:00:00' };
+    const current = JSON.stringify(body);
+    if (current !== revision){ revision = current; uid = crypto.randomUUID(); }
+    return saveCalendarChange(form, 'Adding…', isDemo() ? 'Demo race added.' : 'Race added.', () =>
+      addCalendarEvent(a, { ...body, uid }, isDemo() ? null : activeConnection()));
+  });
 }
 function validPace(step){
   const from = step.pf.trim(), to = step.pt.trim();
@@ -1776,6 +1820,7 @@ document.addEventListener('click', async ev => {
     case 'edit-ev': openWorkoutEditor(v.ath, v.ev); break;
     case 'copy-week': openWeekCopy(v.ath); break;
     case 'copy-one': openSingleCopy(v.ath, v.ev); break;
+    case 'add-race': openRaceEditor(v.ath); break;
     case 'close-calendar': if (!S.busy) $('#calendar-dialog').close(); break;
     case 'del-ev': S.confirmDelete = eventKey(v.ath, v.ev); render(); $('[data-act="del-yes"]')?.focus(); break;
     case 'del-no': S.confirmDelete = null; render(); break;

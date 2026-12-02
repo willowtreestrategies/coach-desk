@@ -350,6 +350,60 @@ test('live copies a workout with parsed steps only to another runner on the same
   expect(events.i41001.filter(event => event.name === 'Imported workout').map(event => event.id)).toEqual([6110]);
 });
 
+test('demo shows the upcoming race and adds a closer race from the runner page', async ({ page }) => {
+  const maya = runner(page, 'Maya Chen');
+  await expect(maya).toContainText('Riverfront Half · Dec 30 · 6 weeks to go');
+  await maya.click();
+  const upcoming = page.getByRole('region', { name: 'Upcoming race' });
+  await expect(upcoming).toContainText('Riverfront Half · Dec 30 · 6 weeks to go');
+  await upcoming.getByRole('button', { name: 'Add race' }).click();
+  const editor = page.getByRole('dialog', { name: 'Add race' });
+  await editor.getByLabel('Race name').fill('Turkey Trot');
+  await editor.getByLabel('Date').fill('2026-11-25');
+  await editor.getByLabel('Race priority').selectOption('RACE_B');
+  await editor.getByRole('button', { name: 'Add race' }).click();
+  await expect(upcoming).toContainText('Turkey Trot · Nov 25 · 1 week to go');
+  await tab(page, 'Today').click();
+  await expect(maya).toContainText('Turkey Trot · Nov 25 · 1 week to go');
+  await tab(page, 'Plan').click();
+  await expect(page.getByText('Turkey Trot')).toHaveCount(0);
+});
+
+test.describe('live races', () => {
+  test.use({ expectedHttpErrors: { '/athlete/i41001/events': 503 } });
+  test('shows the nearest race, adds a race to the selected calendar and reloads it', async ({ page, request }) => {
+    const key = await connect(page, request, 'race-error');
+    const nora = runner(page, 'Nora Vale');
+    await expect(nora).toContainText('Cedar Half · Jan 6, 2027 · 7 weeks to go');
+    await expect(nora).not.toContainText(/Spring marathon|Autumn 10K|Winter 10K/);
+    await expect(runner(page, 'Tess Reed')).toContainText('Creek 5K · Nov 18 · 0 weeks to go');
+    await nora.click();
+    const upcoming = page.getByRole('region', { name: 'Upcoming race' });
+    await expect(upcoming.locator('time')).toHaveAttribute('datetime', '2027-01-06');
+    await upcoming.getByRole('button', { name: 'Add race' }).click();
+    const editor = page.getByRole('dialog', { name: 'Add race' });
+    await editor.getByLabel('Race name').fill('Snowshoe 5K');
+    await editor.getByLabel('Date').fill('2026-11-26');
+    await editor.getByLabel('Race priority').selectOption('RACE_B');
+    await editor.getByRole('button', { name: 'Add race' }).click();
+    await expect(editor.getByRole('alert')).toContainText('503');
+    await expect(editor.getByLabel('Race name')).toHaveValue('Snowshoe 5K');
+    await editor.getByRole('button', { name: 'Add race' }).click();
+    await expect(upcoming).toContainText('Snowshoe 5K · Nov 26 · 2 weeks to go');
+    const { log, events } = await snapshot(request, key);
+    expect(log).toContainEqual({ method: 'GET', path: '/api/v1/athlete/i41001/events', query: { oldest: '2026-11-18', newest: '9999-12-31', category: 'RACE_A,RACE_B,RACE_C' } });
+    const posts = log.filter(item => item.method === 'POST');
+    expect(posts).toHaveLength(2);
+    expect(posts[0]).toEqual(posts[1]);
+    expect(posts[0]).toMatchObject({ path: '/api/v1/athlete/i41001/events', query: { upsertOnUid: 'true' },
+      body: { category: 'RACE_B', type: 'Run', name: 'Snowshoe 5K', start_date_local: '2026-11-26T00:00:00', uid: expect.any(String) } });
+    expect(events.i41001.filter(event => event.name === 'Snowshoe 5K')).toHaveLength(1);
+    expect(events.i41002.some(event => event.name === 'Snowshoe 5K')).toBe(false);
+    await page.reload();
+    await expect(nora).toContainText('Snowshoe 5K · Nov 26 · 2 weeks to go');
+  });
+});
+
 test('live discovers coached athletes and matches today, explicit pairs and same-sport fallback', async ({ page, request }) => {
   const key = await connect(page, request);
   await expect(page.locator('.acard')).toHaveCount(2);
@@ -525,7 +579,7 @@ test('diagnostics read the roster and each resource, then separately parse and d
   await page.getByRole('button', { name: 'Check connection' }).click();
   await expect(page.getByText(/Pass · Key accepted/)).toBeVisible();
   await expect(page.getByText('Pass · 2 runners found', { exact: true })).toBeVisible();
-  for (const resource of ['Activities', 'Calendar workouts', 'Wellness', 'Comments']){
+  for (const resource of ['Activities', 'Calendar workouts', 'Upcoming races', 'Wellness', 'Comments']){
     await expect(page.getByText('Pass · ' + resource, { exact: true })).toHaveCount(2);
   }
   expect((await snapshot(request, key)).log.every(item => item.method === 'GET')).toBe(true);
