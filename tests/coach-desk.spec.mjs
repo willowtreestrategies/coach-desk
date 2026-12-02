@@ -559,18 +559,61 @@ test.describe('live errors and retry', () => {
   });
 });
 
-test('live surfaces a Strava stub with no sport or distance', async ({ page, request }) => {
-  const key = await connect(page, request, 'strava');
-  await expect(runner(page, 'Tess Reed')).toContainText('Runs arriving via Strava');
+test('demo exposes the available Garmin fields and keeps the planned match', async ({ page }) => {
+  await tab(page, 'Review').click();
+  const stub = page.locator('#run-demo-i90004-2026-11-17');
+  await expect(stub).toContainText('Garmin · Run · Garmin Fenix 8');
+  await expect(stub).toContainText('Matched 3 × 8 min threshold');
+  await expect(stub.locator('.stat .k')).toHaveText(['Distance', 'Time', 'Pace']);
+  await expect(stub.getByRole('link', { name: 'Open in Intervals.icu' })).toHaveAttribute('href', 'https://intervals.icu/activities/demo-i90004-2026-11-17');
+  await tab(page, 'Today').click();
+  await runner(page, 'Sam Okafor').click();
+  await expect(page.locator('.week')).toContainText('3 × 8 min threshold · Done');
+});
+
+test('live shows limited Strava and Garmin data and matches by pair, sport and date', async ({ page, request }) => {
+  const key = await connect(page, request, 'limited-activities');
+  const tess = runner(page, 'Tess Reed');
+  await expect(tess).toContainText('Runs arriving via Strava');
+  await expect(tess).toContainText('Day of smooth strides · Done');
+  await expect(tess).not.toContainText('Day of smooth strides · Done · —');
+  await expect(runner(page, 'Nora Vale')).toContainText('Garmin details unavailable');
   await tab(page, 'Review').click();
   const stub = page.locator('#run-990004201');
   await expect(stub).toContainText('Strava activity');
+  await expect(stub).toContainText('Today · 10:21 AM');
   await expect(stub).toContainText('connect the watch directly');
+  await expect(stub).toContainText('Matched Day of smooth strides');
+  await expect(stub.locator('.stat')).toHaveCount(0);
+  await expect(stub.getByRole('link', { name: 'Open in Intervals.icu' })).toHaveAttribute('href', 'https://intervals.icu/activities/990004201');
   await expect(stub.getByRole('button', { name: 'Send comment' })).toHaveCount(0);
+  const garmin = page.locator('#run-i44006');
+  await expect(garmin).toContainText('Moved Garmin tempo');
+  await expect(garmin).toContainText('Settled into tempo after a slow start.');
+  await expect(garmin).toContainText('Garmin · Run · Garmin Forerunner 265');
+  await expect(garmin).toContainText('Matched Tuesday easy');
+  await expect(garmin.locator('.stat .v')).toHaveText(['2.00 mi', '20:00', '10:00 /mi', '151 bpm', '18']);
+  await expect(garmin.getByRole('link', { name: 'Open in Intervals.icu' })).toHaveAttribute('href', 'https://intervals.icu/activities/i44006');
+  const bySport = page.locator('#run-i44008');
+  await expect(bySport).toContainText('Matched Trail hills');
+  await expect(bySport.locator('.stat .v')).toHaveText(['32:00']);
   await stub.getByRole('button', { name: 'Mark reviewed' }).click();
   await expect(stub).toHaveCount(0);
+  await tab(page, 'Today').click();
+  await tess.click();
+  const week = page.locator('.week');
+  await expect(week).toContainText('Day of smooth strides · Done');
+  await expect(week).toContainText('Trail hills · Done');
+  await page.getByRole('button', { name: /Done Strava activity.*reviewed/ }).click();
+  await expect(stub.getByRole('link', { name: 'Open in Intervals.icu' })).toBeVisible();
+  await tab(page, 'Today').click();
+  await runner(page, 'Nora Vale').click();
+  await expect(week).toContainText('Tuesday easy · Done');
+  await expect(week).toContainText('Monday easy · Done');
+  await expect(week).toContainText('Unclear easy · Status unavailable');
+  await expect(week).toContainText('Unclear tempo · Status unavailable');
   const { log } = await snapshot(request, key);
-  expect(log.some(item => item.path.includes('990004201'))).toBe(false);
+  expect(log.some(item => /\/activity\/(990004201|990004202|i44006|i44008)\/messages/.test(item.path))).toBe(false);
 });
 
 test('diagnostics read the roster and each resource, then separately parse and delete a test workout', async ({ page, request }) => {

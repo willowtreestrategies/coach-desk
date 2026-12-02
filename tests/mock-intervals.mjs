@@ -14,7 +14,7 @@ const FOLLOWED = { id: 'i41003', name: 'Riley Moss', icu_permission: 'READ', icu
 const MANUAL = { id: '41004', name: 'Zoe Hart', icu_permission: 'WRITE', icu_coach: true };
 const TEXT = '- 4mi Z2 Pace';
 const FIT_FIXTURE = Buffer.from('mock FIT workout');
-const MODES = ['standard', 'runner-403', 'strava', 'partial-workout', 'cleanup-429', 'no-test-steps', 'edit-error', 'copy-error', 'file-workout', 'race-error'];
+const MODES = ['standard', 'runner-403', 'limited-activities', 'partial-workout', 'cleanup-429', 'no-test-steps', 'edit-error', 'copy-error', 'file-workout', 'race-error'];
 const RACE_CATEGORIES = ['RACE_A', 'RACE_B', 'RACE_C'];
 
 function calendarDay(now, delta = 0){
@@ -52,12 +52,6 @@ function session(now, mode){
     a.push(activity('i441' + i, -i * 7, 'Easy miles'));
     b.push(activity('i442' + i, -i * 7, 'Easy miles', { source: 'SUUNTO', device_name: 'Suunto Race S' }));
   }
-  if (mode === 'strava'){
-    b.push({
-      id: '990004201', icu_athlete_id: SECOND.id, start_date_local: day(0) + 'T10:21:00',
-      source: 'STRAVA', _note: 'STRAVA activities are not available via the API'
-    });
-  }
   const events = {
     [SELF.id]: [],
     [FIRST.id]: [
@@ -76,6 +70,20 @@ function session(now, mode){
   };
   if (mode === 'file-workout'){
     events[FIRST.id].push(event(6110, 3, 'Imported workout', { description: null, workout_doc: { steps: [{ duration: 600 }] } }));
+  }
+  if (mode === 'limited-activities'){
+    const stravaStub = (id, d) => ({ id, start_date_local: day(d) + 'T10:21:00', source: 'STRAVA', _note: 'STRAVA activities are not available via the API' });
+    b.push(stravaStub(990004201, 0));
+    b.push({ id: 'i44008', start_date_local: day(-2) + 'T09:30:00', source: 'GARMIN_CONNECT', type: 'TrailRun', moving_time: 1920 });
+    a.push(stravaStub('990004202', -2));
+    a.push({
+      id: 'i44006', start_date_local: day(0) + 'T10:45:00', source: 'GARMIN_CONNECT', name: 'Moved Garmin tempo',
+      description: 'Settled into tempo after a slow start.', type: 'Run', device_name: 'Garmin Forerunner 265',
+      distance: 3218.688, elapsed_time: 1200, average_heartrate: 151, icu_training_load: 18,
+      paired_event_id: 6102, _note: 'GARMIN_CONNECT activity details are limited'
+    });
+    events[FIRST.id].push(event(6114, -2, 'Unclear easy'), event(6115, -2, 'Unclear tempo'));
+    events[SECOND.id].push(event(6111, 0, 'Day of smooth strides'), event(6113, -2, 'Trail hills'));
   }
   const messages = {
     i44001: [{
