@@ -7,6 +7,8 @@ export const APP_ORIGIN = 'http://127.0.0.1:4173';
 export const API_ORIGIN = 'http://127.0.0.1:4174';
 export const FIXTURE_TIME = '2026-11-18T14:00:00Z';
 export const PROJECT_PATH = '/project-site/';
+export const LONG_WORKOUT = 'WeekendLongRunWithWarmupAndLongTempoIntervalsFollowedByCooldown';
+const LONG_NAME = 'TessAlexandraCatherineMargaretElizabethHannahIsabella Reed';
 const SELF = { id: 'i41000', name: 'Avery Coach', icu_permission: 'WRITE' };
 const FIRST = { id: 'i41001', name: 'Nora Vale', icu_permission: 'WRITE', icu_coach: true };
 const SECOND = { id: 'i41002', name: 'Tess Reed', icu_permission: 'WRITE', icu_coach: true };
@@ -14,7 +16,7 @@ const FOLLOWED = { id: 'i41003', name: 'Riley Moss', icu_permission: 'READ', icu
 const MANUAL = { id: '41004', name: 'Zoe Hart', icu_permission: 'WRITE', icu_coach: true };
 const TEXT = '- 4mi Z2 Pace';
 const FIT_FIXTURE = Buffer.from('mock FIT workout');
-const MODES = ['standard', 'runner-403', 'limited-activities', 'partial-workout', 'cleanup-429', 'no-test-steps', 'edit-error', 'copy-error', 'file-workout', 'race-error'];
+const MODES = ['standard', 'runner-403', 'limited-activities', 'partial-workout', 'cleanup-429', 'no-test-steps', 'edit-error', 'copy-error', 'file-workout', 'race-error', 'mobile-layout'];
 const RACE_CATEGORIES = ['RACE_A', 'RACE_B', 'RACE_C'];
 
 function calendarDay(now, delta = 0){
@@ -71,7 +73,7 @@ function session(now, mode){
   if (mode === 'file-workout'){
     events[FIRST.id].push(event(6110, 3, 'Imported workout', { description: null, workout_doc: { steps: [{ duration: 600 }] } }));
   }
-  if (mode === 'limited-activities'){
+  if (mode === 'limited-activities' || mode === 'mobile-layout'){
     const stravaStub = (id, d) => ({ id, start_date_local: day(d) + 'T10:21:00', source: 'STRAVA', _note: 'STRAVA activities are not available via the API' });
     b.push(stravaStub(990004201, 0));
     b.push({ id: 'i44008', start_date_local: day(-2) + 'T09:30:00', source: 'GARMIN_CONNECT', type: 'TrailRun', moving_time: 1920 });
@@ -84,6 +86,12 @@ function session(now, mode){
     });
     events[FIRST.id].push(event(6114, -2, 'Unclear easy'), event(6115, -2, 'Unclear tempo'));
     events[SECOND.id].push(event(6111, 0, 'Day of smooth strides'), event(6113, -2, 'Trail hills'));
+  }
+  if (mode === 'mobile-layout'){
+    a[0].name = LONG_WORKOUT;
+    events[FIRST.id].find(e => e.id === 6101).description = TEXT + '\n- ' + LONG_WORKOUT + ' 10m Z2 Pace';
+    events[FIRST.id].find(e => e.id === 6107).name = LONG_WORKOUT;
+    events[SECOND.id].find(e => e.id === 6305).name = LONG_WORKOUT;
   }
   const messages = {
     i44001: [{
@@ -220,7 +228,10 @@ async function apiRequest(req, res, url, state){
   const method = req.method;
   const entry = { method, path: pathname, query: Object.fromEntries(url.searchParams) };
   state.log.push(entry);
-  if (pathname === '/api/v1/athletes' && method === 'GET') return json(res, 200, [SELF, FIRST, SECOND, FOLLOWED]);
+  if (pathname === '/api/v1/athletes' && method === 'GET'){
+    const second = state.mode === 'mobile-layout' ? { ...SECOND, name: LONG_NAME } : SECOND;
+    return json(res, 200, [SELF, FIRST, second, FOLLOWED]);
+  }
 
   const message = pathname.match(/^\/api\/v1\/activity\/([^/]+)\/messages$/);
   if (message){

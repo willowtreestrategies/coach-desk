@@ -1,5 +1,5 @@
 import { test as base, expect } from '@playwright/test';
-import { API_ORIGIN, FIXTURE_TIME, PROJECT_PATH } from './mock-intervals.mjs';
+import { API_ORIGIN, FIXTURE_TIME, LONG_WORKOUT, PROJECT_PATH } from './mock-intervals.mjs';
 
 const test = base.extend({
   expectedHttpErrors: [{}, { option: true }],
@@ -73,6 +73,82 @@ async function selectRunners(page, ...names){
 }
 async function checkWidth(page){
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+}
+
+async function auditScreen(page, screen){
+  const findings = await page.evaluate(viewportWidth => {
+    const scope = document.querySelector('dialog[open]') || document.body;
+    const issues = new Set();
+    const visible = el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    const label = el => (el.getAttribute('aria-label') || el.id || el.textContent.trim() || el.localName).slice(0, 64);
+    if (document.documentElement.scrollWidth > viewportWidth) issues.add('Horizontal page overflow');
+    const panels = [...scope.querySelectorAll('.card,.tile,.run,.week,.day,.list-row,.athhead,.step,.setrow,.banner')];
+    if (scope.matches('dialog')) panels.push(scope);
+    for (const el of panels.filter(visible)){
+      const { left, right } = el.getBoundingClientRect();
+      if (el.scrollWidth > el.clientWidth + 1 || left < -1 || right > viewportWidth + 1) issues.add(`Overflow in ${el.className} (${label(el)})`);
+    }
+    const controls = [...scope.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea,summary,.chart')]
+      .filter(el => visible(el) && !el.matches(':disabled'));
+    for (const el of controls){
+      const target = el.type === 'checkbox' ? el.labels[0] || el : el;
+      const { width, height } = target.getBoundingClientRect();
+      if (width < 43.9 || height < 43.9) issues.add(`Small target ${label(el)} (${Math.round(width)}×${Math.round(height)})`);
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    const colors = new Map(), backgrounds = new Map();
+    function rgba(css){
+      if (!colors.has(css)){
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = css;
+        context.fillRect(0, 0, 1, 1);
+        colors.set(css, Array.from(context.getImageData(0, 0, 1, 1).data, channel => channel / 255));
+      }
+      return colors.get(css);
+    }
+    const composite = (color, background) => background.map((channel, i) => color[i] * color[3] + channel * (1 - color[3]));
+    function background(el){
+      if (!el) return [1, 1, 1];
+      if (!backgrounds.has(el)){
+        const color = rgba(getComputedStyle(el).backgroundColor);
+        backgrounds.set(el, color[3] === 1 ? color.slice(0, 3) : composite(color, background(el.parentElement)));
+      }
+      return backgrounds.get(el);
+    }
+    function luminance(channels){
+      const [r, g, b] = channels.map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+    function checkContrast(color, underneath, adjacent, min, description){
+      const a = luminance(composite(rgba(color), underneath)), b = luminance(adjacent);
+      const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      if (ratio < min) issues.add(`Low contrast ${description} (${ratio.toFixed(2)})`);
+    }
+    const textNodes = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+    while (textNodes.nextNode()){
+      const node = textNodes.currentNode, el = node.parentElement;
+      const snippet = node.textContent.trim().slice(0, 40);
+      if (!snippet || el.closest('script,style,textarea,.sr,:disabled') || !visible(el)) continue;
+      const style = getComputedStyle(el), size = parseFloat(style.fontSize);
+      const min = size >= 24 || (size >= 18.67 && Number(style.fontWeight) >= 700) ? 3 : 4.5;
+      checkContrast(el.localName === 'text' ? style.fill : style.color, background(el), background(el), min, snippet);
+    }
+    for (const el of controls.filter(el => el.matches('input:not([type=checkbox]),select,textarea'))){
+      const style = getComputedStyle(el);
+      checkContrast(style.borderTopColor, background(el), background(el.parentElement), 3, `${label(el)} border`);
+      if (el.matches(':placeholder-shown')) checkContrast(getComputedStyle(el, '::placeholder').color, background(el), background(el), 4.5, `${label(el)} placeholder`);
+    }
+    for (const el of [...scope.querySelectorAll('.chart path,.chart circle,.ico-c svg,.chip svg,.banner svg')].filter(visible)){
+      const style = getComputedStyle(el);
+      const color = el.closest('.chart') ? (style.fill === 'none' ? style.stroke : style.fill) : style.color;
+      checkContrast(color, background(el), background(el), 3, el.closest('.chart')?.getAttribute('aria-label') || `${el.parentElement.className} icon`);
+    }
+    return [...issues];
+  }, page.viewportSize().width);
+  expect.soft(findings, screen).toEqual([]);
 }
 
 test('demo loads five runners, flags, week navigation, chart tables and setup', async ({ page, colorScheme, viewport }) => {
@@ -605,7 +681,9 @@ test('live shows limited Strava and Garmin data and matches by pair, sport and d
   await expect(week).toContainText('Day of smooth strides · Done');
   await expect(week).toContainText('Trail hills · Done');
   await page.getByRole('button', { name: /Done Strava activity.*reviewed/ }).click();
-  await expect(stub.getByRole('link', { name: 'Open in Intervals.icu' })).toBeVisible();
+  const activityLink = stub.getByRole('link', { name: 'Open in Intervals.icu' });
+  await expect(activityLink).toBeVisible();
+  expect((await activityLink.boundingBox()).height).toBeGreaterThanOrEqual(44);
   await tab(page, 'Today').click();
   await runner(page, 'Nora Vale').click();
   await expect(week).toContainText('Tuesday easy · Done');
@@ -614,6 +692,65 @@ test('live shows limited Strava and Garmin data and matches by pair, sport and d
   await expect(week).toContainText('Unclear tempo · Status unavailable');
   const { log } = await snapshot(request, key);
   expect(log.some(item => /\/activity\/(990004201|990004202|i44006|i44008)\/messages/.test(item.path))).toBe(false);
+});
+
+for (const mode of ['demo', 'mock live']) test(`${mode} screens fit the viewport and have readable, full-size controls`, async ({ page, request, viewport }) => {
+  const live = mode === 'mock live';
+  if (live) await connect(page, request, 'mobile-layout');
+  await auditScreen(page, 'Today');
+  if (live){
+    await page.getByRole('button', { name: /^Open Tess/ }).click();
+    await auditScreen(page, 'Runner with a long name and race');
+    await tab(page, 'Today').click();
+  }
+  await runner(page, live ? 'Nora Vale' : 'Maya Chen').click();
+  await auditScreen(page, 'Runner');
+  const dialog = page.getByRole('dialog');
+  const cancel = dialog.getByRole('button', { name: 'Cancel', exact: true });
+  await page.getByRole('button', { name: 'Add race', exact: true }).click();
+  await auditScreen(page, 'Add race');
+  await cancel.click();
+  await page.getByRole('button', { name: 'Copy this week to next week' }).click();
+  await auditScreen(page, 'Copy week preview');
+  await cancel.click();
+  await page.locator('.week').getByRole('button', { name: /^Edit / }).first().click();
+  await auditScreen(page, 'Edit workout from the week strip');
+  await dialog.getByRole('button', { name: 'Copy to other runners' }).click();
+  await auditScreen(page, 'Copy workout runner selection');
+  await dialog.getByRole('checkbox').first().check();
+  await dialog.getByRole('button', { name: 'Preview copy' }).click();
+  await auditScreen(page, 'Copy workout preview');
+  await cancel.click();
+
+  if (viewport.width === 390){
+    for (const chart of await page.locator('.chart').all()){
+      await chart.tap({ position: { x: 10, y: 40 } });
+      await expect.soft(page.getByRole('tooltip'), 'Tapping inside the chart shows the nearest point').toBeVisible({ timeout: 1000 });
+    }
+  }
+  for (const disclosure of await page.getByText('Show as table', { exact: true }).all()) await disclosure.click();
+  const activityId = live ? 'i44001' : 'demo-i90001-2026-11-18';
+  await page.locator(`button[data-act="toggle-run"][data-aid="${activityId}"]`).click();
+  await page.locator('.run').getByText('Workout steps', { exact: true }).click();
+  await auditScreen(page, 'Runner with chart tables, activity and steps expanded');
+
+  await tab(page, 'Review').click();
+  await auditScreen(page, 'Review with complete and limited activities');
+  await tab(page, 'Plan').click();
+  await auditScreen(page, 'Plan builder and Coming up');
+  await page.getByLabel('Target', { exact: true }).selectOption('custom');
+  await auditScreen(page, 'Plan with exact pace fields');
+  await page.getByRole('button', { name: live ? `Delete ${LONG_WORKOUT} for Nora` : /^Delete / }).first().click();
+  await auditScreen(page, 'Plan delete confirmation');
+  await page.getByRole('button', { name: 'Keep', exact: true }).click();
+
+  await tab(page, 'Settings').click();
+  await page.getByText('Advanced', { exact: true }).click();
+  if (live){
+    await page.getByRole('button', { name: 'Check connection' }).click();
+    await expect(page.getByText('Pass · 2 runners found', { exact: true })).toBeVisible();
+  }
+  await auditScreen(page, 'Settings with advanced fields' + (live ? ' and diagnostics' : ''));
 });
 
 test('diagnostics read the roster and each resource, then separately parse and delete a test workout', async ({ page, request }) => {
