@@ -1,6 +1,6 @@
 # Coach Desk
 
-Coach Desk puts your running group’s workouts, recent runs, and review queue in one place. Open the app to try it with five sample runners. Your runners use Intervals.icu and their watches. [Open Coach Desk](https://willowtreestrategies.github.io/coach-desk/)
+Coach Desk puts your running group’s workouts, recent runs, and review queue in one place. To try it with five sample runners, open the latest successful run on `main` and follow the site URL for **Deploy GitHub Pages**. Your runners use Intervals.icu and their watches. [Coach Desk Pages workflow](https://github.com/willowtreestrategies/coach-desk/actions/workflows/pages.yml?query=branch%3Amain)
 
 ## Set up your runners
 
@@ -27,3 +27,5 @@ If a runner’s access is denied, confirm the coach request and the exact athlet
 Your key, settings, and reviewed-run IDs stay in the browser you use. Coach Desk sends the key directly to Intervals.icu to load live data and send your workouts and comments. Keep the key private. Demo comments and workouts stay in the demo session.
 
 [API verification and troubleshooting](docs/API_NOTES.md)
+
+[Set up a custom domain](docs/CUSTOM_DOMAIN.md)

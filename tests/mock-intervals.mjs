@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 export const APP_ORIGIN = 'http://127.0.0.1:4173';
 export const API_ORIGIN = 'http://127.0.0.1:4174';
 export const FIXTURE_TIME = '2026-11-18T14:00:00Z';
-const PROJECT_PATH = '/coach-desk/';
+export const PROJECT_PATH = '/project-site/';
 const SELF = { id: 'i41000', name: 'Avery Coach', icu_permission: 'WRITE' };
 const FIRST = { id: 'i41001', name: 'Nora Vale', icu_permission: 'WRITE', icu_coach: true };
 const SECOND = { id: 'i41002', name: 'Tess Reed', icu_permission: 'WRITE', icu_coach: true };
@@ -259,9 +259,10 @@ function start(){
 
   const site = createServer(async (req, res) => {
     const { pathname } = new URL(req.url, APP_ORIGIN);
-    const name = pathname === '/' || pathname === PROJECT_PATH ? 'index.html' : pathname.slice(PROJECT_PATH.length);
+    const relativePath = pathname.startsWith(PROJECT_PATH) ? pathname.slice(PROJECT_PATH.length) : pathname.slice(1);
+    const name = relativePath || 'index.html';
     if (pathname === '/favicon.ico') return res.writeHead(204).end();
-    if ((pathname !== '/' && !pathname.startsWith(PROJECT_PATH)) || !Object.hasOwn(assets, name)) return res.writeHead(404).end();
+    if (!Object.hasOwn(assets, name)) return res.writeHead(404).end();
     try {
       const bytes = await readFile(new URL('../' + name, import.meta.url));
       res.writeHead(200, { 'Content-Type': assets[name], 'Cache-Control': 'no-store' }).end(bytes);

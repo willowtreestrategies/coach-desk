@@ -1,5 +1,5 @@
 import { test as base, expect } from '@playwright/test';
-import { API_ORIGIN, FIXTURE_TIME } from './mock-intervals.mjs';
+import { API_ORIGIN, FIXTURE_TIME, PROJECT_PATH } from './mock-intervals.mjs';
 
 const test = base.extend({
   expectedHttpErrors: [{}, { option: true }],
@@ -111,18 +111,25 @@ test('demo loads five runners, flags, week navigation, chart tables and setup', 
   await checkWidth(page);
 });
 
-test('home-screen assets resolve from the GitHub Pages project path', async ({ page }) => {
+for (const appPath of ['/', PROJECT_PATH]) test(`opens demo and mock live at ${appPath} with local home-screen assets`, async ({ page, request }) => {
+  await page.goto(appPath);
+  await expect(runner(page, 'Maya Chen')).toBeVisible();
   const manifestURL = await page.locator('link[rel="manifest"]').evaluate(link => link.href);
   const response = await page.request.get(manifestURL);
   expect(response.ok()).toBe(true);
   const manifest = await response.json();
-  expect(manifest).toMatchObject({ id: '/coach-desk/', name: 'Coach Desk', display: 'standalone' });
+  expect(manifest).toMatchObject({ name: 'Coach Desk', display: 'standalone' });
+  // With no explicit id, the processed start_url is also the installed app's id.
+  expect(manifest).not.toHaveProperty('id');
   expect(new URL(manifest.start_url, manifestURL).href).toBe(page.url());
   expect(new URL(manifest.scope, manifestURL).href).toBe(page.url());
   const appleURL = await page.locator('link[rel="apple-touch-icon"]').evaluate(link => link.href);
-  const images = [...manifest.icons.map(icon => [new URL(icon.src, manifestURL).href, icon.sizes]), [appleURL, '180x180']];
-  expect(images.map(([, size]) => size)).toEqual(['192x192', '512x512', '180x180']);
+  const faviconURL = await page.locator('link[rel="icon"]').evaluate(link => link.href);
+  const images = [...manifest.icons.map(icon => [new URL(icon.src, manifestURL).href, icon.sizes]),
+    [appleURL, '180x180'], [faviconURL, '192x192']];
+  expect(images.map(([, size]) => size)).toEqual(['192x192', '512x512', '180x180', '192x192']);
   for (const [src, size] of images) {
+    expect(src).toMatch(page.url() + 'icons/');
     const dimensions = await page.evaluate(async url => {
       const icon = new Image();
       icon.src = url;
@@ -131,6 +138,9 @@ test('home-screen assets resolve from the GitHub Pages project path', async ({ p
     }, src);
     expect(dimensions.width + 'x' + dimensions.height).toBe(size);
   }
+  await connect(page, request);
+  await page.reload();
+  await expect(runner(page, 'Nora Vale')).toBeVisible();
 });
 
 test('demo saves a comment on this device and keeps its reviewed ID', async ({ page }) => {

@@ -38,13 +38,17 @@ Paths are relative to `https://intervals.icu/api/v1`.
 
 ## Browser access
 
-**VERIFIED**. Live preflights for GET (profile), POST (activity messages and events) and DELETE (single event) returned HTTP 200 with `Access-Control-Allow-Origin: https://willowtreestrategies.github.io`, allowed all three methods, and allowed `authorization` and `content-type`. A GET to `/athlete/0` with a dummy key returned HTTP 401 with the same origin header. Direct browser requests are supported, so a Cloudflare relay is unnecessary.
+**VERIFIED**. On December 1, 2026, unauthenticated `curl` preflights from the example origin `https://coach.example.com` returned HTTP 200 for GET and POST on the events collection and PUT and DELETE on a single event. Each response echoed `Access-Control-Allow-Origin: https://coach.example.com`, included all four methods in `Access-Control-Allow-Methods`, allowed `authorization` and `content-type`, and returned `Access-Control-Max-Age: 3600`. The same direct browser request pattern can be used on a custom origin. Recheck with the chosen origin after the move.
 
 ```sh
-curl -i -X OPTIONS https://intervals.icu/api/v1/athlete/0 \
-  -H 'Origin: https://willowtreestrategies.github.io' \
-  -H 'Access-Control-Request-Method: GET' \
-  -H 'Access-Control-Request-Headers: authorization,content-type'
+for method in GET POST PUT DELETE; do
+  url=https://intervals.icu/api/v1/athlete/0/events
+  case "$method" in PUT|DELETE) url="$url/1" ;; esac
+  curl -sS -D - -o /dev/null -X OPTIONS "$url" \
+    -H 'Origin: https://coach.example.com' \
+    -H "Access-Control-Request-Method: $method" \
+    -H 'Access-Control-Request-Headers: authorization,content-type'
+done
 ```
 
 **ASSUMED**. An authenticated read and write from the deployed origin still need the coach's key. The app's read-only checklist checks key, roster and per-runner permissions. On HTTP 403, check the athlete ID and coach access; on HTTP 429, wait for the rate limit to reset. [Rate limit details](https://forum.intervals.icu/t/api-access-to-intervals-icu/609/716)
