@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
+import { APP_ORIGIN, PROJECT_PATH } from './tests/mock-intervals.mjs';
 
-const app = 'http://127.0.0.1:4173/coach-desk/';
+const app = APP_ORIGIN + PROJECT_PATH;
 const sizes = [
   { name: 'phone', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
   { name: 'desktop', viewport: { width: 1280, height: 900 } }

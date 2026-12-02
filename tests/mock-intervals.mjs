@@ -6,14 +6,18 @@ import { pathToFileURL } from 'node:url';
 export const APP_ORIGIN = 'http://127.0.0.1:4173';
 export const API_ORIGIN = 'http://127.0.0.1:4174';
 export const FIXTURE_TIME = '2026-11-18T14:00:00Z';
-const PROJECT_PATH = '/coach-desk/';
+export const PROJECT_PATH = '/project-site/';
+export const LONG_WORKOUT = 'WeekendLongRunWithWarmupAndLongTempoIntervalsFollowedByCooldown';
+const LONG_NAME = 'TessAlexandraCatherineMargaretElizabethHannahIsabella Reed';
 const SELF = { id: 'i41000', name: 'Avery Coach', icu_permission: 'WRITE' };
 const FIRST = { id: 'i41001', name: 'Nora Vale', icu_permission: 'WRITE', icu_coach: true };
 const SECOND = { id: 'i41002', name: 'Tess Reed', icu_permission: 'WRITE', icu_coach: true };
 const FOLLOWED = { id: 'i41003', name: 'Riley Moss', icu_permission: 'READ', icu_coach: false };
 const MANUAL = { id: '41004', name: 'Zoe Hart', icu_permission: 'WRITE', icu_coach: true };
 const TEXT = '- 4mi Z2 Pace';
-const MODES = ['standard', 'runner-403', 'strava', 'partial-workout', 'cleanup-429', 'no-test-steps'];
+const FIT_FIXTURE = Buffer.from('mock FIT workout');
+const MODES = ['standard', 'runner-403', 'limited-activities', 'partial-workout', 'cleanup-429', 'no-test-steps', 'edit-error', 'copy-error', 'file-workout', 'race-error', 'mobile-layout'];
+const RACE_CATEGORIES = ['RACE_A', 'RACE_B', 'RACE_C'];
 
 function calendarDay(now, delta = 0){
   const day = new Date(now);
@@ -27,6 +31,7 @@ function session(now, mode){
     id, category: 'WORKOUT', type: 'Run', name, start_date_local: day(d) + 'T00:00:00',
     description: TEXT, distance: 6437.376, moving_time: 2180, ...copy
   });
+  const race = (id, d, name, category) => ({ id, category, name, type: 'Run', start_date_local: day(d) + 'T00:00:00' });
   const activity = (id, d, name, extra = {}) => ({
     id, start_date_local: day(d) + 'T08:12:00', type: 'Run', name, distance: 6437.376,
     moving_time: 2160, elapsed_time: 2175, average_heartrate: 147, icu_training_load: 46,
@@ -49,24 +54,45 @@ function session(now, mode){
     a.push(activity('i441' + i, -i * 7, 'Easy miles'));
     b.push(activity('i442' + i, -i * 7, 'Easy miles', { source: 'SUUNTO', device_name: 'Suunto Race S' }));
   }
-  if (mode === 'strava'){
-    b.push({
-      id: '990004201', icu_athlete_id: SECOND.id, start_date_local: day(0) + 'T10:21:00',
-      source: 'STRAVA', _note: 'STRAVA activities are not available via the API'
-    });
-  }
   const events = {
     [SELF.id]: [],
     [FIRST.id]: [
       event(6101, 0, 'Easy four'), event(6102, -1, 'Tuesday easy'),
       event(6103, -2, 'Monday threshold'), event(6104, -2, 'Monday easy'),
       event(6106, -1, 'Pool session', { type: 'Swim', distance: 1200, description: '- 1200mtr Z2 HR' }),
-      event(6107, 4, 'Weekend long run', { distance: 12000 }),
-      event(6108, 9, 'Travel day', { category: 'NOTE', description: 'Out of town.' })
+      event(6107, 4, 'Weekend long run', {
+        distance: 12000, start_date_local: day(4) + 'T08:30:00', end_date_local: day(5) + 'T00:00:00', uid: 'fixture-long-run'
+      }),
+      event(6108, 2, 'Travel day', { category: 'NOTE', description: 'Out of town.' }),
+      race(6301, 122, 'Spring marathon', 'RACE_A'), race(6302, -2, 'Autumn 10K', 'RACE_B'),
+      race(6303, 49, 'Cedar Half', 'RACE_C'), race(6304, 62, 'Winter 10K', 'RACE_B')
     ],
-    [SECOND.id]: [event(6105, -1, 'Trail easy'), event(6109, 4, 'Sunday steady')],
+    [SECOND.id]: [event(6105, -1, 'Trail easy'), event(6109, 4, 'Sunday steady'), race(6305, 0, 'Creek 5K', 'RACE_A')],
     [MANUAL.id]: []
   };
+  if (mode === 'file-workout'){
+    events[FIRST.id].push(event(6110, 3, 'Imported workout', { description: null, workout_doc: { steps: [{ duration: 600 }] } }));
+  }
+  if (mode === 'limited-activities' || mode === 'mobile-layout'){
+    const stravaStub = (id, d) => ({ id, start_date_local: day(d) + 'T10:21:00', source: 'STRAVA', _note: 'STRAVA activities are not available via the API' });
+    b.push(stravaStub(990004201, 0));
+    b.push({ id: 'i44008', start_date_local: day(-2) + 'T09:30:00', source: 'GARMIN_CONNECT', type: 'TrailRun', moving_time: 1920 });
+    a.push(stravaStub('990004202', -2));
+    a.push({
+      id: 'i44006', start_date_local: day(0) + 'T10:45:00', source: 'GARMIN_CONNECT', name: 'Moved Garmin tempo',
+      description: 'Settled into tempo after a slow start.', type: 'Run', device_name: 'Garmin Forerunner 265',
+      distance: 3218.688, elapsed_time: 1200, average_heartrate: 151, icu_training_load: 18,
+      paired_event_id: 6102, _note: 'GARMIN_CONNECT activity details are limited'
+    });
+    events[FIRST.id].push(event(6114, -2, 'Unclear easy'), event(6115, -2, 'Unclear tempo'));
+    events[SECOND.id].push(event(6111, 0, 'Day of smooth strides'), event(6113, -2, 'Trail hills'));
+  }
+  if (mode === 'mobile-layout'){
+    a[0].name = LONG_WORKOUT;
+    events[FIRST.id].find(e => e.id === 6101).description = TEXT + '\n- ' + LONG_WORKOUT + ' 10m Z2 Pace';
+    events[FIRST.id].find(e => e.id === 6107).name = LONG_WORKOUT;
+    events[SECOND.id].find(e => e.id === 6305).name = LONG_WORKOUT;
+  }
   const messages = {
     i44001: [{
       id: 5101, type: 'NOTE', athlete_id: FIRST.id, activity_id: 'i44001', name: FIRST.name,
@@ -132,24 +158,55 @@ function listEvents(state, id, url){
   const categories = url.searchParams.get('category')?.split(',');
   return dateRange(state.events[id], url, 'start_date_local').filter(event => !categories || categories.includes(event.category));
 }
-async function eventRequest(req, res, url, state, profile, eventId, entry){
+async function eventRequest(req, res, url, state, profile, eventId, entry, download){
   const events = state.events[profile.id];
   if (req.method === 'GET' && !eventId) return json(res, 200, listEvents(state, profile.id, url));
   const index = events.findIndex(e => String(e.id) === eventId);
+  if (download){
+    if (req.method !== 'GET' || index < 0 || eventId !== '6110') return error(res, 404, 'Workout file not found');
+    return res.writeHead(200, { 'Content-Type': 'application/octet-stream' }).end(FIT_FIXTURE);
+  }
   if (req.method === 'GET' && index >= 0) return json(res, 200, events[index]);
+  if (req.method === 'PUT' && index >= 0){
+    const body = await input(req);
+    entry.body = body;
+    if (state.mode === 'edit-error' && !state.editFailed){
+      state.editFailed = true;
+      return error(res, 503, 'Temporary failure');
+    }
+    if (Object.keys(body).some(key => !['name', 'description', 'start_date_local', 'end_date_local'].includes(key)) ||
+        (body.start_date_local && body.start_date_local > (body.end_date_local || events[index].end_date_local || '9999'))){
+      return error(res, 400, 'Invalid event update');
+    }
+    const event = { ...events[index], ...body };
+    if (body.description != null){
+      event.workout_doc = workoutDoc(body.description);
+      delete event.distance;
+      delete event.moving_time;
+    }
+    events[index] = event;
+    return json(res, 200, event);
+  }
   if (req.method === 'POST' && !eventId){
     const body = await input(req);
     entry.body = body;
-    if (!body.name || body.category !== 'WORKOUT' || body.type !== 'Run' ||
-        !/^\d{4}-\d{2}-\d{2}T00:00:00$/.test(body.start_date_local) || !body.description){
-      return error(res, 400, 'Invalid workout');
+    const isRace = RACE_CATEGORIES.includes(body.category);
+    const fromFile = body.filename === 'workout.fit' && body.file_contents_base64 === FIT_FIXTURE.toString('base64');
+    if (!body.name || !['Run', 'Swim'].includes(body.type) ||
+        !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(body.start_date_local) ||
+        (isRace ? body.type !== 'Run' : body.category !== 'WORKOUT' || !(body.description || fromFile || body.distance > 0 || body.moving_time > 0))){
+      return error(res, 400, 'Invalid event');
     }
     const previous = url.searchParams.get('upsertOnUid') === 'true' && body.uid && events.find(e => e.uid === body.uid);
-    const doc = state.mode === 'no-test-steps' && profile.id === SELF.id ? { steps: [] } : workoutDoc(body.description);
-    const event = { ...body, id: previous?.id ?? state.nextEvent++, athlete_id: profile.id, workout_doc: doc };
+    const doc = fromFile ? { steps: [{ duration: 600 }] } : workoutDoc(body.description || '');
+    const { file_contents_base64, filename, ...calendarFields } = body;
+    const event = { ...calendarFields, id: previous?.id ?? state.nextEvent++, athlete_id: profile.id };
+    if (!isRace) event.workout_doc = state.mode === 'no-test-steps' && profile.id === SELF.id ? { steps: [] } : doc;
     if (previous) events[events.indexOf(previous)] = event;
     else events.push(event);
     if (state.mode === 'partial-workout' && profile.id === SECOND.id && !previous) return error(res, 503, 'Temporary failure');
+    if (state.mode === 'copy-error' && body.name === 'Tuesday easy' && !previous) return error(res, 503, 'Temporary failure');
+    if (state.mode === 'race-error' && isRace && !previous) return error(res, 503, 'Temporary failure');
     // Exercise the app's single-event read when the POST omits workout_doc.
     const { workout_doc, ...sample } = event;
     return json(res, 200, profile.id === SELF.id ? sample : event);
@@ -171,7 +228,10 @@ async function apiRequest(req, res, url, state){
   const method = req.method;
   const entry = { method, path: pathname, query: Object.fromEntries(url.searchParams) };
   state.log.push(entry);
-  if (pathname === '/api/v1/athletes' && method === 'GET') return json(res, 200, [SELF, FIRST, SECOND, FOLLOWED]);
+  if (pathname === '/api/v1/athletes' && method === 'GET'){
+    const second = state.mode === 'mobile-layout' ? { ...SECOND, name: LONG_NAME } : SECOND;
+    return json(res, 200, [SELF, FIRST, second, FOLLOWED]);
+  }
 
   const message = pathname.match(/^\/api\/v1\/activity\/([^/]+)\/messages$/);
   if (message){
@@ -193,13 +253,13 @@ async function apiRequest(req, res, url, state){
     }
   }
 
-  const resource = pathname.match(/^\/api\/v1\/athlete\/([^/]+)(?:\/(activities|wellness|events)(?:\/([^/]+))?)?$/);
+  const resource = pathname.match(/^\/api\/v1\/athlete\/([^/]+)(?:\/(activities|wellness|events)(?:\/([^/]+)(\/download\.fit)?)?)?$/);
   if (!resource) return error(res, 404, 'Unknown endpoint');
-  const [, id, name, eventId] = resource;
+  const [, id, name, eventId, download] = resource;
   const person = athlete(id);
   if (!person || person.id === FOLLOWED.id) return error(res, 403, 'Access denied');
   if (state.mode === 'runner-403' && person.id === SECOND.id && name) return error(res, 403, 'Access denied');
-  if (name === 'events') return eventRequest(req, res, url, state, person, eventId, entry);
+  if (name === 'events') return eventRequest(req, res, url, state, person, eventId, entry, download);
   if (method !== 'GET') return error(res, 405, 'Method not allowed');
   if (name === 'activities'){
     const rows = dateRange(state.activities[person.id], url, 'start_date_local', true);
@@ -229,7 +289,7 @@ function start(){
       if (req.method === 'OPTIONS'){
         res.writeHead(204, {
           'Access-Control-Allow-Headers': 'authorization, content-type',
-          'Access-Control-Allow-Methods': 'GET, POST, DELETE'
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE'
         });
         return res.end();
       }
@@ -259,9 +319,10 @@ function start(){
 
   const site = createServer(async (req, res) => {
     const { pathname } = new URL(req.url, APP_ORIGIN);
-    const name = pathname === '/' || pathname === PROJECT_PATH ? 'index.html' : pathname.slice(PROJECT_PATH.length);
+    const relativePath = pathname.startsWith(PROJECT_PATH) ? pathname.slice(PROJECT_PATH.length) : pathname.slice(1);
+    const name = relativePath || 'index.html';
     if (pathname === '/favicon.ico') return res.writeHead(204).end();
-    if ((pathname !== '/' && !pathname.startsWith(PROJECT_PATH)) || !Object.hasOwn(assets, name)) return res.writeHead(404).end();
+    if (!Object.hasOwn(assets, name)) return res.writeHead(404).end();
     try {
       const bytes = await readFile(new URL('../' + name, import.meta.url));
       res.writeHead(200, { 'Content-Type': assets[name], 'Cache-Control': 'no-store' }).end(bytes);

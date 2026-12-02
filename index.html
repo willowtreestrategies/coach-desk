@@ -16,8 +16,9 @@
   --page:#f9f9f7; --surface:#fcfcfb; --soft:#f0efec; --ink:#0b0b0b; --ink2:#52514e; --muted:#686762;
   --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,.10);
   --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300; --s7:#6250d6; --s8:#e34948;
-  --seq-light:#86b6ef;
-  --good:#0ca30c; --warn:#fab219; --serious:#ec835a; --crit:#d03b3b; --goodText:#006300;
+  --seq-light:#638ac1;
+  --good:#087e18; --warn:#946000; --serious:#b04d28; --crit:#d03b3b; --goodText:#006300;
+  --control:#83827a; --link:#175eaf;
   --btn:#0b0b0b; --btnInk:#ffffff;
   --r:14px;
   --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
@@ -29,15 +30,16 @@
     --page:#0d0d0d; --surface:#1a1a19; --soft:#262624; --ink:#f0efec; --ink2:#c3c2b7; --muted:#a3a19a;
     --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10);
     --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#0ca30c; --s7:#9085e9; --s8:#e66767;
-    --seq-light:#8bbbf3; --goodText:#0ca30c;
+    --seq-light:#8bbbf3; --good:#0ca30c; --warn:#fab219; --serious:#ec835a; --goodText:#0ca30c;
+    --control:#77766f; --link:#84baff;
     --btn:#f0efec; --btnInk:#0b0b0b;
   }
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
-a{color:var(--s1)}
-.wrap{max-width:1120px;margin:0 auto;padding:calc(12px + var(--safe-t)) calc(16px + var(--safe-r)) calc(96px + var(--safe-b)) calc(16px + var(--safe-l))}
+a{color:var(--link)}
+.wrap{max-width:1120px;margin:0 auto;padding:calc(12px + var(--safe-t)) calc(16px + var(--safe-r)) calc(96px + var(--safe-b)) calc(16px + var(--safe-l));overflow-wrap:anywhere}
 header.top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.01em}
 .brand .logo{width:32px;height:32px;border-radius:9px;background:var(--btn);color:var(--btnInk);display:grid;place-items:center}
@@ -53,6 +55,7 @@ nav.tabs button{border:0;background:none;padding:10px 14px;cursor:pointer;color:
 nav.tabs button[aria-current="page"]{color:var(--ink);border-bottom-color:var(--ink)}
 .badge{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--btn);color:var(--btnInk);font-size:12px;display:inline-grid;place-items:center}
 @media (max-width:760px){
+  html{scroll-padding-bottom:calc(64px + var(--safe-b))}
   nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;background:var(--surface);border-top:1px solid var(--border);border-bottom:0;padding:4px calc(6px + var(--safe-r)) calc(4px + var(--safe-b)) calc(6px + var(--safe-l));justify-content:space-around}
   nav.tabs button{flex-direction:column;gap:2px;font-size:11.5px;padding:7px 6px;border-bottom:0;position:relative;flex:1}
   nav.tabs button[aria-current="page"]{color:var(--ink)}
@@ -96,14 +99,14 @@ h3{font-size:15px;margin:0 0 8px}
 .kv{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--ink2);margin-top:10px}
 .kv b{color:var(--ink);font-variant-numeric:tabular-nums}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:3px 9px 3px 7px;border-radius:999px;background:color-mix(in srgb,var(--c) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 45%,transparent);color:var(--ink);white-space:nowrap}
-.chip svg{color:var(--c)}
+.chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;font-size:12.5px;font-weight:600;padding:3px 9px 3px 7px;border-radius:999px;background:color-mix(in srgb,var(--c) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 45%,transparent);color:var(--ink)}
+.chip svg{color:var(--c);flex:none}
 .flagrow{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--border);cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left}
 .flagrow:first-child{border-top:0;padding-top:2px}
 .flagrow .t{font-weight:600}
 .flagrow .d{font-size:13px;color:var(--ink2)}
-.ico-c{color:var(--c)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border-radius:10px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-weight:600;font-size:14px;text-decoration:none;color:var(--ink)}
+.ico-c{color:var(--c);flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-weight:600;font-size:14px;text-decoration:none;color:var(--ink)}
 .btn:hover{background:var(--soft)}
 .btn.primary{background:var(--btn);color:var(--btnInk);border-color:var(--btn)}
 .btn.primary:hover{opacity:.9}
@@ -112,15 +115,16 @@ h3{font-size:15px;margin:0 0 8px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .seg{display:inline-flex;border:1px solid var(--border);border-radius:10px;padding:3px;background:var(--soft);gap:2px;flex-wrap:wrap}
 .seg button{border:0;background:none;padding:6px 12px;border-radius:7px;cursor:pointer;font-weight:600;font-size:13.5px;color:var(--ink2)}
-.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.tog{display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 6px;border-radius:999px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-weight:600;font-size:13.5px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--control)}
+.tog{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:6px 11px 6px 6px;border-radius:999px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-weight:600;font-size:13.5px}
 .tog[aria-pressed="true"]{background:var(--btn);color:var(--btnInk);border-color:var(--btn)}
 .tog.plain{padding:6px 12px}
 .f{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:14px 0 6px}
-input[type=text],input[type=password],input[type=number],input[type=date],select,textarea{width:100%;min-width:0;padding:9px 11px;border-radius:9px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);background:var(--surface);min-height:44px}
+input[type=text],input[type=password],input[type=number],input[type=date],select,textarea{width:100%;min-width:0;padding:9px 11px;border-radius:9px;border:1px solid var(--control);background:var(--surface);min-height:44px}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 textarea{resize:vertical;line-height:1.45}
 textarea.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px}
-input:focus,select:focus,textarea:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--s1);outline-offset:1px}
+input:focus,select:focus,textarea:focus,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offset:1px}
 button,summary{min-height:44px}
 button:disabled{opacity:.5;cursor:not-allowed}
 summary{align-content:center}
@@ -128,7 +132,7 @@ summary{align-content:center}
 @media (max-width:560px){.row{grid-template-columns:1fr}}
 .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
 .banner{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--warn) 16%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 50%,transparent);margin-bottom:14px;font-size:14px}
-.banner svg{color:#b07a00;flex:none;margin-top:2px}
+.banner svg{color:var(--warn);flex:none;margin-top:2px}
 .run{border:1px solid var(--border);border-radius:var(--r);background:var(--surface);padding:14px}
 .run-h{display:flex;gap:10px;align-items:center}
 .run-h .nm{font-weight:700}
@@ -153,10 +157,18 @@ details.wo pre{white-space:pre-wrap;background:var(--soft);padding:10px;border-r
 .qc button{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:4px 10px;font-size:12.5px;cursor:pointer;color:var(--ink2)}
 .qc button:hover{background:var(--soft);color:var(--ink)}
 .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+.calendar-dialog{width:min(480px,calc(100% - 32px));max-height:calc(100% - 32px);padding:16px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--ink);overflow-wrap:anywhere}
+.calendar-dialog::backdrop{background:rgba(0,0,0,.55)}
+.calendar-dialog fieldset{margin:0;padding:0;border:0;min-width:0}
+.copy-list{padding-left:22px;margin:8px 0 12px}
+.copy-list li+li{margin-top:6px}
+.copy-runner{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.event-edit{min-height:44px;padding:2px 0;border:0;background:none;text-align:left;cursor:pointer}
+.event-edit:not(:disabled) .event-name{color:var(--link);text-decoration:underline;text-underline-offset:2px}
 .list-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--border);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;cursor:pointer;font-size:14px}
 .list-row:first-child{border-top:0}
 .list-row .grow{flex:1;min-width:0}
-.list-row .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-row .nm{font-weight:600}
 .list-row .meta{font-size:12.5px;color:var(--ink2)}
 .list-row .num{font-variant-numeric:tabular-nums;font-size:13.5px;text-align:right;white-space:nowrap}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
@@ -165,6 +177,7 @@ details.wo pre{white-space:pre-wrap;background:var(--soft);padding:10px;border-r
 .day .dh{font-weight:700;font-size:12px;color:var(--ink2);margin-bottom:4px}
 .day .it{display:flex;gap:4px;align-items:flex-start;margin-top:4px;line-height:1.3}
 .day .it svg{flex:none;margin-top:1px}
+.day .event-edit{width:100%;align-items:center;border-radius:6px}
 @media (max-width:760px){
   .week{grid-template-columns:1fr}
   .day{min-height:0;display:flex;gap:10px;align-items:flex-start}
@@ -173,6 +186,7 @@ details.wo pre{white-space:pre-wrap;background:var(--soft);padding:10px;border-r
   .day .it:first-child{margin-top:0}
 }
 .chart{width:100%;height:auto;display:block;overflow:visible}
+.chart [data-tip]{pointer-events:none}
 .chart .grid{stroke:var(--grid);stroke-width:1}
 .chart .base{stroke:var(--axis);stroke-width:1}
 .chart .ax{fill:var(--muted);font-size:11px}
@@ -200,7 +214,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .sec{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-top:10px;background:var(--surface)}
 .sec-h{display:flex;gap:8px;align-items:center}
 .sec-h input[type=text]{font-weight:700;max-width:220px}
-.sec-h input[type=number]{width:70px}
+.sec-h input[type=number]{flex:0 0 60px;width:60px;padding-inline:8px}
 .sec-h .x{margin-left:auto}
 .xbtn{width:44px;height:44px;flex:none;border-radius:8px;border:1px solid var(--border);background:var(--surface);cursor:pointer;display:grid;place-items:center;color:var(--ink2)}
 .xbtn:hover{background:var(--soft);color:var(--ink)}
@@ -209,6 +223,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .confirm{display:flex;gap:6px;align-items:center;font-size:13px}
 .athhead{display:flex;align-items:center;gap:14px;margin:6px 0 14px}
 .athhead .grow{flex:1;min-width:0}
+.race-line{display:block;color:var(--ink2);overflow-wrap:anywhere}
+.race-line b{color:var(--ink)}
+.acard .race-line{margin-top:10px;font-size:13.5px}
+.race-card{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.race-card h2{margin-bottom:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .two>*{min-width:0}
 @media (max-width:860px){.two{grid-template-columns:1fr}}
@@ -244,6 +263,7 @@ ol.steps li{margin:4px 0}
   <nav class="tabs" id="nav" aria-label="Main"></nav>
   <main id="view"></main>
 </div>
+<dialog id="calendar-dialog" class="calendar-dialog" aria-labelledby="calendar-title"></dialog>
 <div id="tip" role="tooltip"></div>
 <div id="toast" role="status"></div>
 
@@ -268,6 +288,7 @@ function today0(){ const x = new Date(); x.setHours(0, 0, 0, 0); return x; }
 function mondayOf(d){ const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
 function daysBetween(a, b){ return Math.round((parseYmd(ymd(b)) - parseYmd(ymd(a))) / DAY); }
 const dayKey = s => String(s || '').slice(0, 10);
+function shiftLocalDate(value, days){ return ymd(addDays(parseYmd(value), days)) + value.slice(10); }
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const first = s => String(s || '').split(' ')[0];
@@ -485,8 +506,8 @@ function activeConnection(){
   return connection;
 }
 function invalidResponse(){ return { message: 'Intervals.icu returned unexpected data. Check the API address and try again.' }; }
-async function api(path, { method = 'GET', body, connection = S.connection } = {}){
-  const headers = { Accept: 'application/json', Authorization: 'Basic ' + btoa('API_KEY:' + connection.key) };
+async function api(path, { method = 'GET', body, connection = S.connection, binary = false } = {}){
+  const headers = { Accept: binary ? '*/*' : 'application/json', Authorization: 'Basic ' + btoa('API_KEY:' + connection.key) };
   if (body != null) headers['Content-Type'] = 'application/json';
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);
@@ -497,6 +518,7 @@ async function api(path, { method = 'GET', body, connection = S.connection } = {
     });
     if (!res.ok) throw { status: res.status };
     if (method === 'DELETE' || res.status === 204) return null;
+    if (binary) return await res.blob();
     try { return await res.json(); } catch (e) { throw invalidResponse(); }
   } finally { clearTimeout(timeout); }
 }
@@ -522,8 +544,10 @@ function friendlyError(e, subject = 'account', writing = false){
   return e.message || 'Couldn’t reach Intervals.icu. Try again.';
 }
 const pick = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
-const trimAct = a => pick(a, ['id', 'start_date_local', 'type', 'name', 'distance', 'moving_time', 'elapsed_time', 'average_heartrate', 'icu_training_load', 'paired_event_id', 'device_name', 'source', 'icu_rpe', '_note']);
-const trimEv = e => pick(e, ['id', 'start_date_local', 'category', 'type', 'name', 'description', 'distance', 'moving_time', 'workout_doc', 'uid']);
+const trimAct = a => pick(a, ['id', 'start_date_local', 'type', 'name', 'description', 'distance', 'moving_time', 'elapsed_time', 'average_heartrate', 'icu_training_load', 'paired_event_id', 'device_name', 'source', 'icu_rpe', '_note']);
+const workoutFields = ['category', 'type', 'sub_type', 'name', 'description', 'indoor', 'time_target', 'distance_target', 'load_target'];
+const workoutTotals = ['distance', 'moving_time', 'icu_training_load'];
+const trimEv = e => pick(e, ['id', 'start_date_local', 'end_date_local', ...workoutFields, ...workoutTotals, 'workout_doc', 'uid']);
 const trimW = w => pick(w, ['id', 'ctl', 'atl', 'restingHR', 'hrv', 'soreness', 'injury']);
 const athletePath = id => '/athlete/' + encodeURIComponent(id);
 const messagesPath = id => '/activity/' + encodeURIComponent(id) + '/messages';
@@ -547,13 +571,15 @@ async function liveRoster(me, connection){
   }
   return [...list.values()];
 }
-const RESOURCE_LABELS = { activities: 'Activities', events: 'Calendar workouts', wellness: 'Wellness', comments: 'Comments' };
+const RACE_CATEGORIES = { RACE_A: 'A race', RACE_B: 'B race', RACE_C: 'C race' };
+const RESOURCE_LABELS = { activities: 'Activities', events: 'Calendar workouts', races: 'Upcoming races', wellness: 'Wellness', comments: 'Comments' };
 function resourcePaths(id, days, futureDays = 0){
   const t = today0(), oldest = ymd(addDays(t, -days)), newest = ymd(t);
   const prefix = athletePath(id);
   return {
     activities: prefix + '/activities?oldest=' + oldest + '&newest=' + ymd(addDays(t, 1)) + 'T00:00:00',
     events: prefix + '/events?oldest=' + oldest + '&newest=' + ymd(addDays(t, futureDays)) + '&category=WORKOUT',
+    races: prefix + '/events?oldest=' + newest + '&newest=9999-12-31&category=' + Object.keys(RACE_CATEGORIES).join(','),
     wellness: prefix + '/wellness?oldest=' + oldest + '&newest=' + newest
   };
 }
@@ -563,8 +589,10 @@ async function readRunner(id, connection, days, futureDays){
   const results = await Promise.allSettled(keys.map(key => apiList(paths[key], { connection })));
   return Object.fromEntries(keys.map((key, i) => [key, results[i]]));
 }
-const isStravaStub = a => a.source === 'STRAVA' && !a.distance;
-const isGarminStub = a => a.source === 'GARMIN_CONNECT' && !a.distance && !a.moving_time && (!a.type || isRun(a));
+const activityDuration = a => a.moving_time || a.elapsed_time;
+const isStravaStub = a => a.source === 'STRAVA' && (!!a._note || !a.type || !a.distance || !activityDuration(a));
+const isGarminStub = a => a.source === 'GARMIN_CONNECT' && (!!a._note || !a.type ||
+  (isRun(a) ? !a.distance || !activityDuration(a) : !a.distance && !activityDuration(a)));
 const isStub = a => isStravaStub(a) || isGarminStub(a);
 function deviceOf(acts){
   const sorted = acts.slice().sort((x, y) => String(y.start_date_local).localeCompare(String(x.start_date_local)));
@@ -580,13 +608,13 @@ async function loadRunner(row, connection){
   const data = await readRunner(row.id, connection, 180, 35);
   const value = (key, trim) => (data[key].value || []).filter(item => item && item.id != null).map(trim);
   const tk = ymd(today0());
-  const activities = value('activities', trimAct).filter(a => a.start_date_local && dayKey(a.start_date_local) <= tk)
+  const activities = value('activities', trimAct).filter(a => a.start_date_local ? dayKey(a.start_date_local) <= tk : isStub(a))
     .map(a => ({ ...a, id: String(a.id) }));
   const errors = Object.fromEntries(Object.entries(data).filter(([, result]) => result.status === 'rejected')
     .map(([key, result]) => [key, friendlyError(result.reason, 'runner')]));
   const name = athleteName(await profile || row, row.name);
   return {
-    id: row.id, name, activities, events: value('events', trimEv), wellness: value('wellness', trimW),
+    id: row.id, name, activities, events: [...value('events', trimEv), ...value('races', trimEv)], wellness: value('wellness', trimW),
     device: deviceOf(activities), messages: new Map(), pendingMessages: new Map(), errors
   };
 }
@@ -640,7 +668,7 @@ function loadSeries(acts, wellness, from, to){
 }
 
 /* ---------- derived numbers + flags for one athlete ---------- */
-const isRun = a => ['Run', 'TrailRun', 'VirtualRun'].includes(a.type);
+const isRun = a => ['Run', 'TrailRun', 'VirtualRun'].includes(a?.type);
 function sport(type){
   if (isRun({ type })) return 'Run';
   if (['Ride', 'VirtualRide', 'MountainBikeRide', 'GravelRide', 'TrackRide', 'EBikeRide', 'EMountainBikeRide', 'Cyclocross'].includes(type)) return 'Ride';
@@ -653,31 +681,55 @@ function recentPace(runs, t){
     .map(r => r.moving_time / r.distance));
 }
 
-function derive(a){
-  const F = S.settings, t = today0(), tk = ymd(t);
-  const acts = (a.activities || []).slice().sort((x, y) => String(y.start_date_local).localeCompare(String(x.start_date_local)));
-  const runs = acts.filter(r => isRun(r) && !isStub(r));
-  const ev = a.events.filter(e => e.category === 'WORKOUT' && e.start_date_local)
-    .sort((x, y) => String(x.start_date_local).localeCompare(String(y.start_date_local)));
-
-  // match planned workouts to completed activities
+function matchWorkouts(ev, acts){
   const pairs = new Map(), match = new Map(), used = new Set();
+  const unpairedByDay = new Map();
   for (const act of acts){
-    if (act.paired_event_id != null && !pairs.has(String(act.paired_event_id))) pairs.set(String(act.paired_event_id), act);
+    if (act.paired_event_id != null){
+      const id = String(act.paired_event_id);
+      if (!pairs.has(id)) pairs.set(id, act);
+    } else {
+      const day = dayKey(act.start_date_local);
+      if (!unpairedByDay.has(day)) unpairedByDay.set(day, []);
+      unpairedByDay.get(day).push(act);
+    }
   }
   for (const e of ev){
     const act = pairs.get(String(e.id));
     if (act) match.set(e.id, act);
   }
+  // Prefer complete same-sport activities before using limited records.
   for (const e of ev){
     if (match.has(e.id)) continue;
-    const act = acts.find(x => x.paired_event_id == null && !isStub(x) && !used.has(x.id) &&
-      dayKey(x.start_date_local) === dayKey(e.start_date_local) && sport(x.type) === sport(e.type || 'Run'));
+    const candidates = unpairedByDay.get(dayKey(e.start_date_local)) || [];
+    const sameSport = candidates.filter(x => !used.has(x.id) && sport(x.type) === sport(e.type || 'Run'));
+    const act = sameSport.find(x => !isStub(x)) || sameSport[0];
     if (act){ used.add(act.id); match.set(e.id, act); }
   }
+  const remaining = ev.filter(e => !match.has(e.id)), uncertain = new Set();
+  for (const e of remaining){
+    const day = dayKey(e.start_date_local);
+    const stubs = (unpairedByDay.get(day) || []).filter(x => !x.type && isStub(x));
+    if (!stubs.length) continue;
+    // An activity without a sport can only resolve a unique same-day pair.
+    if (stubs.length === 1 && remaining.filter(other => dayKey(other.start_date_local) === day).length === 1) match.set(e.id, stubs[0]);
+    else uncertain.add(e.id);
+  }
+  return { match, uncertain };
+}
+function derive(a){
+  const F = S.settings, t = today0(), tk = ymd(t);
+  const acts = (a.activities || []).slice().sort((x, y) => String(y.start_date_local || '').localeCompare(String(x.start_date_local || '')));
+  const runs = acts.filter(r => isRun(r) && !isStub(r));
+  const ev = a.events.filter(e => e.category === 'WORKOUT' && e.start_date_local)
+    .sort((x, y) => String(x.start_date_local).localeCompare(String(y.start_date_local)));
+  const upcomingRace = a.events.filter(e => Object.hasOwn(RACE_CATEGORIES, e.category) && dayKey(e.start_date_local) >= tk)
+    .sort((x, y) => x.start_date_local.localeCompare(y.start_date_local))[0];
+  const { match, uncertain } = matchWorkouts(ev, acts);
   const evInfo = ev.map(e => {
     const act = match.get(e.id) || null, day = dayKey(e.start_date_local);
-    const state = act ? 'done' : day < tk ? (a.errors.activities ? 'unknown' : 'missed') : day === tk ? 'today' : 'planned';
+    const unknown = uncertain.has(e.id) || (day < tk && a.errors.activities);
+    const state = act ? 'done' : unknown ? 'unknown' : day < tk ? 'missed' : day === tk ? 'today' : 'planned';
     return { e, act, day, state };
   });
   const actToEvent = new Map(); evInfo.forEach(i => { if (i.act) actToEvent.set(i.act.id, i.e); });
@@ -723,7 +775,7 @@ function derive(a){
   const hrvNow = avg(recent, 'hrv'), hrvBase = avg(base, 'hrv');
   const sore = recent.reduce((m, w) => Math.max(m, +w.soreness || 0, +w.injury || 0), 0);
 
-  const lastRun = runs[0] || null;
+  const lastRun = acts.find(act => act.start_date_local && (isRun(act) || isRun(actToEvent.get(act.id))));
   const lastRunDays = lastRun ? daysBetween(parseYmd(dayKey(lastRun.start_date_local)), t) : null;
   const recentActs = acts.filter(x => dayKey(x.start_date_local) >= ymd(addDays(t, -28)));
   const stravaStubs = recentActs.filter(isStravaStub).length;
@@ -754,7 +806,7 @@ function derive(a){
   if (stravaStubs > 0) flags.push({ lvl: 'warning', title: 'Runs arriving via Strava', detail: `${stravaStubs} recent activit${stravaStubs > 1 ? 'ies' : 'y'} came through Strava, which doesn’t let apps read the details. Ask them to connect their watch directly in Intervals.icu.` });
   if (garminStubs > 0) flags.push({ lvl: 'warning', title: 'Garmin details unavailable', detail: 'Intervals.icu returned limited records for recent Garmin activities. Check the full activity in Intervals.icu.' });
   flags.sort((x, y) => LV[y.lvl].rank - LV[x.lvl].rank);
-  return { acts, runs, evInfo, actToEvent, last7, avg4, weeks, thisWeek, plannedWeek, done, missed, runsDone, runsMissed, usualPace, ctl, form, series, rhrNow, rhrBase, flags, plannedDistOf };
+  return { acts, runs, evInfo, actToEvent, upcomingRace, last7, avg4, weeks, thisWeek, plannedWeek, done, missed, runsDone, runsMissed, usualPace, ctl, form, series, rhrNow, rhrBase, flags, plannedDistOf };
 }
 function prepare(){
   if (!S.data) return;
@@ -778,7 +830,7 @@ function formInfo(d){
 function rng(seed){ let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 const DEMO = [
   { id: 'i90001', name: 'Maya Chen', device: 'Garmin Forerunner 265', source: 'GARMIN_CONNECT', hr: 148, easy: 9.4, rhr: 52, hrv: 68, scenario: 'spike',
-    week: [{ d: 1, k: 'easy', mi: 4 }, { d: 2, k: 'intervals', mi: 5 }, { d: 3, k: 'easy', mi: 3.5 }, { d: 5, k: 'easy', mi: 3.5 }, { d: 6, k: 'long', mi: 7 }] },
+    race: 'Riverfront Half', week: [{ d: 1, k: 'easy', mi: 4 }, { d: 2, k: 'intervals', mi: 5 }, { d: 3, k: 'easy', mi: 3.5 }, { d: 5, k: 'easy', mi: 3.5 }, { d: 6, k: 'long', mi: 7 }] },
   { id: 'i90002', name: 'Jordan Ellis', device: 'COROS PACE 3', source: 'COROS', hr: 152, easy: 8.9, rhr: 55, hrv: 61, scenario: 'missed',
     week: [{ d: 0, k: 'easy', mi: 4 }, { d: 2, k: 'threshold', mi: 6 }, { d: 3, k: 'easy', mi: 4 }, { d: 5, k: 'strides', mi: 4 }, { d: 6, k: 'long', mi: 8 }] },
   { id: 'i90003', name: 'Priya Raman', device: 'Suunto Race S', source: 'SUUNTO', hr: 145, easy: 8.5, rhr: 49, hrv: 74, scenario: 'good',
@@ -813,6 +865,7 @@ function loadDemo(){
   let evId = 5000;
   const athletes = DEMO.map((p, idx) => {
     const activities = [], events = [], wellness = [], messages = new Map();
+    if (p.race) events.push({ id: 'demo-race-' + p.id, category: 'RACE_A', type: 'Run', name: p.race, start_date_local: ymd(addDays(t, 42)) + 'T00:00:00' });
     for (let d = new Date(start); d <= end; d = addDays(d, 1)){
       const dow = (d.getDay() + 6) % 7, k = ymd(d), diff = daysBetween(t, d), wk = Math.floor(daysBetween(start, d) / 7);
       for (const w of p.week){
@@ -870,6 +923,13 @@ function loadDemo(){
       fatigue: 'Legs were heavy for the last few miles. Sleep has been rough this week.'
     }[p.scenario];
     if (latest && note) messages.set(latest.id, [{ id: 1, name: p.name, content: note, created: new Date(latest.start_date_local).toISOString(), mine: false }]);
+    if (p.scenario === 'fatigue'){
+      const index = activities.findLastIndex(r => dayKey(r.start_date_local) < ymd(t));
+      if (index >= 0){
+        const sample = pick(activities[index], ['id', 'start_date_local', 'name', 'type', 'source', 'device_name', 'distance', 'moving_time', 'paired_event_id']);
+        activities[index] = { ...sample, _note: 'Intervals.icu returned limited details for this sample Garmin activity.' };
+      }
+    }
     return { id: p.id, name: p.name, device: p.device, activities, events, wellness, messages, errors: {} };
   });
   S.data = S.demoData = { me: { id: 'i90000', name: 'Coach' }, athletes };
@@ -959,9 +1019,13 @@ function navHtml(){
   const cur = S.view === 'athlete' ? 'today' : S.view;
   return items.map(([v, i, l]) => `<button data-act="nav" data-view="${v}" ${cur === v ? 'aria-current="page"' : ''}>${ic(i, 19)}<span>${l}</span>${v === 'review' && q ? `<span class="badge" aria-label="${q} to review">${q}</span>` : ''}</button>`).join('');
 }
-function runStats(r){
-  const s = [[distL(r.distance, 2), 'Distance'], [dur(r.moving_time || r.elapsed_time), 'Time'], [pace(r.distance, r.moving_time || r.elapsed_time), 'Pace'], [r.average_heartrate ? Math.round(r.average_heartrate) + ' bpm' : '—', 'Avg HR'], [r.icu_training_load != null ? Math.round(r.icu_training_load) : '—', 'Load'], [r.icu_rpe ? r.icu_rpe + '/10' : '—', 'Effort (RPE)']];
-  return `<div class="stats">${s.map(([v, k]) => `<div class="stat"><div class="v">${esc(v)}</div><div class="k">${k}</div></div>`).join('')}</div>`;
+function runStats(r, availableOnly = false){
+  const seconds = activityDuration(r);
+  const stats = [[distL(r.distance, 2), 'Distance'], [dur(seconds), 'Time'], [pace(r.distance, seconds), 'Pace'],
+    [r.average_heartrate ? Math.round(r.average_heartrate) + ' bpm' : '—', 'Avg HR'],
+    [r.icu_training_load != null ? Math.round(r.icu_training_load) : '—', 'Load'], [r.icu_rpe ? r.icu_rpe + '/10' : '—', 'Effort (RPE)']];
+  const shown = availableOnly ? stats.filter(([value]) => value !== '—') : stats;
+  return shown.length ? `<div class="stats">${shown.map(([v, k]) => `<div class="stat"><div class="v">${esc(v)}</div><div class="k">${k}</div></div>`).join('')}</div>` : '';
 }
 function plannedLine(a, r){
   const e = a.d.actToEvent.get(r.id);
@@ -992,17 +1056,27 @@ function threadHtml(a, actId){
 }
 const QUICK = ['Great work!', 'Nice, controlled pacing.', 'Keep the easy days easy.', 'Love the consistency.', 'How did your legs feel?', 'Take tomorrow easy.'];
 const activityName = r => r.name || r.type || (isStravaStub(r) ? 'Strava activity' : isGarminStub(r) ? 'Garmin activity' : 'Activity');
+function limitedActivity(a, r, mark){
+  const source = isStravaStub(r) ? 'Strava' : 'Garmin';
+  const meta = [source, r.type, r.device_name].filter(Boolean).join(' · ');
+  const note = r._note || 'Intervals.icu returned limited details for this activity.';
+  const href = DEFAULTS.base + '/activities/' + encodeURIComponent(r.id);
+  return `<p class="small muted">${esc(meta)}</p>
+    ${r.description ? `<p class="small">${esc(r.description)}</p>` : ''}
+    ${runStats(r, true)}
+    ${a.d.actToEvent.has(r.id) || a.errors.events ? plannedLine(a, r) : ''}
+    <div class="banner" style="margin:10px 0 0">${ic('info')}<div>${esc(note)}${isStravaStub(r) ? ` Ask ${esc(first(a.name))} to connect the watch directly.` : ''}</div></div>
+    <div class="actions">${mark}<a class="btn sm" href="${esc(href)}" target="_blank" rel="noopener">Open in Intervals.icu</a></div>`;
+}
 function runCard(a, r, inQueue){
-  const id = safeId(r.id), when = dayLabel(dayKey(r.start_date_local)) + (timeLabel(r.start_date_local) ? ' · ' + timeLabel(r.start_date_local) : '');
+  const id = safeId(r.id), date = dayKey(r.start_date_local);
+  const when = date ? [dayLabel(date), timeLabel(r.start_date_local)].filter(Boolean).join(' · ') : '';
   const stub = isStub(r);
   const showMark = inQueue || (!reviewedSet().has(r.id) && (isRun(r) || stub));
   const mark = showMark ? `<button class="btn ghost sm" data-act="mark" data-aid="${esc(r.id)}">Mark reviewed</button>` : '';
   return `<article class="run" id="run-${id}">
-    <div class="run-h">${avatar(a)}<div style="flex:1;min-width:0"><div class="nm">${esc(first(a.name))} — ${esc(activityName(r))}</div><div class="when">${esc(when)}</div></div></div>
-    ${stub ? `<div class="banner" style="margin:10px 0 0">${ic('info')}<div>${isStravaStub(r)
-      ? `This activity came through Strava. Open it in Intervals.icu and ask ${esc(first(a.name))} to connect the watch directly.`
-      : 'Intervals.icu returned limited details for this Garmin activity. Open it in Intervals.icu.'}</div></div>
-      <div class="actions">${mark}</div></article>` : `${runStats(r)}
+    <div class="run-h">${avatar(a)}<div style="flex:1;min-width:0"><div class="nm">${esc(first(a.name))} — ${esc(activityName(r))}</div>${when ? `<div class="when">${esc(when)}</div>` : ''}</div></div>
+    ${stub ? limitedActivity(a, r, mark) : `${runStats(r)}
     ${plannedLine(a, r)}
     <div class="thread" id="thread-${id}">${threadHtml(a, r.id)}</div>
     <div class="reply">
@@ -1013,8 +1087,8 @@ function runCard(a, r, inQueue){
         ${mark}
         <button class="btn primary sm" data-act="send" data-ath="${esc(a.id)}" data-aid="${esc(r.id)}" ${S.busy || S.loading ? 'disabled' : ''}>${ic('send', 15)} Send comment</button>
       </div>
-    </div>
-  </article>`}`;
+    </div>`}
+  </article>`;
 }
 
 /* ---------- views ---------- */
@@ -1026,13 +1100,25 @@ function runnerErrors(a){
   }
   return [...problems].map(([message, labels]) => `<span class="banner">${ic('alert', 16)}<span><b>${labels.join(', ')} unavailable.</b> ${esc(message)}</span></span>`).join('');
 }
+function raceLine(event){
+  const day = dayKey(event.start_date_local), date = parseYmd(day), today = today0();
+  const weeks = Math.ceil(daysBetween(today, date) / 7);
+  const label = date.getFullYear() === today.getFullYear() ? shortDate(day) : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  return `<span class="race-line"><b>${esc(event.name || 'Race')}</b> · <time datetime="${esc(day)}">${esc(label)}</time> · ${weeks} week${weeks === 1 ? '' : 's'} to go</span>`;
+}
 function athleteCard(a){
   const d = a.d, tk = ymd(today0());
   const todays = d.evInfo.filter(i => i.day === tk);
   const extra = d.runs.filter(r => dayKey(r.start_date_local) === tk && !d.actToEvent.has(r.id));
-  let today = todays.map(i => `<span class="line">${stIcon(i.state, 15, false)}<span><b>${esc(i.e.name || 'Workout')}</b>${i.state === 'done'
-    ? ` · Done · ${distL(i.act.distance)} at ${pace(i.act.distance, i.act.moving_time)}`
-    : ` <span class="muted">· ${a.errors.activities ? 'Status unavailable' : 'Still to do'}</span>`}</span></span>`).join('');
+  let today = todays.map(i => {
+    const r = i.act;
+    const seconds = r ? activityDuration(r) : null;
+    const speed = r ? pace(r.distance, seconds) : '—';
+    const detail = r?.distance != null ? distL(r.distance) + (speed !== '—' ? ' at ' + speed : '') : seconds ? dur(seconds) : '';
+    const status = i.state === 'done' ? 'Done' + (detail ? ' · ' + detail : '') :
+      `<span class="muted">${i.state === 'unknown' || a.errors.activities ? 'Status unavailable' : 'Still to do'}</span>`;
+    return `<span class="line">${stIcon(i.state, 15, false)}<span><b>${esc(i.e.name || 'Workout')}</b> · ${status}</span></span>`;
+  }).join('');
   today += extra.map(r => `<span class="line">${stIcon('done')}<span>${a.errors.events ? 'Run' : 'Unplanned run'} · ${distL(r.distance)}</span></span>`).join('');
   if (!today) today = `<span class="muted">${a.errors.events ? 'Calendar unavailable' : 'Rest day · nothing planned'}</span>`;
   const pw = d.plannedWeek, pct = pw > 0 ? clamp(d.thisWeek / pw * 100, 0, 100) : 0;
@@ -1041,6 +1127,7 @@ function athleteCard(a){
   return `<button class="card acard" data-act="athlete" data-id="${esc(a.id)}" aria-label="Open ${esc(a.name)}">
     <span class="ahead">${avatar(a)}<span style="flex:1;min-width:0"><span class="nm">${esc(a.name)}</span><br><span class="dv">${esc(a.device || 'No watch data yet')}</span></span>${ic('next', 16)}</span>
     ${runnerErrors(a)}
+    ${d.upcomingRace ? raceLine(d.upcomingRace) : ''}
     <span class="today" style="display:block"><span class="lbl" style="display:block">Today</span>${today}</span>
     <span class="kv"><span>This week</span><b>${a.errors.activities ? '—' : dist(d.thisWeek)} / ${pw ? dist(pw) : '—'} ${U().label}</b></span>
     ${complete ? `<span class="bar" style="display:block" role="img" aria-label="${Math.round(pct)}% of planned weekly distance"><i style="width:${pct}%"></i></span>` : ''}
@@ -1076,22 +1163,31 @@ function emptyAthletes(){
   if (S.loading) return '<div class="card empty">Loading your runners…</div>';
   return `<div class="card empty"><h2>No runners to show</h2><p>Runners appear after they accept your coaching relationship in Intervals.icu. Manage visibility and athlete IDs in Settings.</p><button class="btn" data-act="nav" data-view="settings">${ic('gear')} Open Settings</button></div>`;
 }
+function editEventAttrs(a, event, label){
+  return `data-act="edit-ev" data-ath="${esc(a.id)}" data-ev="${esc(event.id)}" aria-label="${esc(label)}" title="${esc(label)}" ${S.busy || S.loading ? 'disabled' : ''}`;
+}
+function weekWorkouts(a, start){
+  const from = ymd(start), through = ymd(addDays(start, 6));
+  return a.d.evInfo.filter(workout => workout.day >= from && workout.day <= through);
+}
 function weekStrip(a){
   const mon = addDays(mondayOf(today0()), 7 * S.weekOffset), tk = ymd(today0());
+  const workouts = weekWorkouts(a, mon);
   let pl = 0, dn = 0, cells = '';
   for (let i = 0; i < 7; i++){
     const d = addDays(mon, i), k = ymd(d);
-    const evs = a.d.evInfo.filter(x => x.day === k), dayRuns = a.d.runs.filter(r => dayKey(r.start_date_local) === k);
+    const evs = workouts.filter(x => x.day === k), dayRuns = a.d.runs.filter(r => dayKey(r.start_date_local) === k);
     const extra = dayRuns.filter(r => !a.d.actToEvent.has(r.id));
     evs.filter(x => isRun(x.e)).forEach(x => { pl += a.d.plannedDistOf(x.e); });
     dayRuns.forEach(r => { dn += +r.distance || 0; });
-    let its = evs.map(x => `<div class="it">${stIcon(x.state, 13, false)}<span>${esc(x.e.name || 'Workout')} <span class="muted">· ${ST[x.state].label}</span>${x.act ? ' · ' + distL(x.act.distance) : ''}</span></div>`).join('');
+    let its = evs.map(x => `<button class="it event-edit" ${editEventAttrs(a, x.e, 'Edit ' + (x.e.name || 'workout'))}>${stIcon(x.state, 13, false)}<span><span class="event-name">${esc(x.e.name || 'Workout')}</span> <span class="muted">· ${ST[x.state].label}</span>${x.act?.distance != null ? ' · ' + distL(x.act.distance) : ''}</span></button>`).join('');
     its += extra.map(r => `<div class="it">${stIcon('done', 13)}<span>${esc(r.name || 'Run')} · ${distL(r.distance)} ${a.errors.events ? '' : '<span class="muted">(unplanned)</span>'}</span></div>`).join('');
     cells += `<div class="day ${k === tk ? 'is-today' : ''}"><div class="dh">${DOW[i]} ${d.getDate()}</div><div class="its">${its || `<span class="muted">${a.errors.events ? 'Unavailable' : 'Rest'}</span>`}</div></div>`;
   }
   return `<div class="section-h wk-h"><div><h2 style="margin:0">Week of ${esc(shortDate(ymd(mon)))}</h2><span class="small muted">Planned ${a.errors.events ? '—' : dist(pl)} · Done ${a.errors.activities ? '—' : dist(dn)} ${U().label}</span></div>
       <div class="chips" style="align-items:center;flex-wrap:nowrap"><button class="xbtn" data-act="week" data-d="-1" aria-label="Previous week" ${S.weekOffset <= -11 ? 'disabled' : ''}>${ic('back')}</button><button class="xbtn" data-act="week" data-d="1" aria-label="Next week" ${S.weekOffset >= (isDemo() ? 1 : 5) ? 'disabled' : ''}>${ic('next')}</button></div></div>
-    <div class="week">${cells}</div>`;
+    <div class="week">${cells}</div>
+    ${S.weekOffset === 0 ? `<div class="actions"><button class="btn sm" data-act="copy-week" data-ath="${esc(a.id)}" ${workouts.length && !S.busy && !S.loading ? '' : 'disabled'}>Copy this week to next week</button></div>` : ''}`;
 }
 function renderAthlete(){
   const a = byId(S.athleteId); if (!a) return renderToday();
@@ -1102,6 +1198,9 @@ function renderAthlete(){
   <div class="athhead">${avatar(a, 'lg')}<div class="grow"><h1 style="margin:0">${esc(a.name)}</h1><div class="small muted">${ic('watch', 14)} ${esc(a.device || 'No watch data yet')}</div></div>
     <button class="btn primary" data-act="plan-for" data-id="${esc(a.id)}">${ic('plus')} Plan workout</button></div>
   ${runnerErrors(a)}
+  <section class="card race-card" aria-labelledby="race-heading"><div><h2 id="race-heading">Upcoming race</h2>
+    ${d.upcomingRace ? raceLine(d.upcomingRace) : a.errors.races ? '' : '<span class="muted small">No upcoming race</span>'}</div>
+    <button class="btn sm" data-act="add-race" data-ath="${esc(a.id)}" ${S.busy || S.loading ? 'disabled' : ''}>${ic('plus', 14)} Add race</button></section>
   ${d.flags.length ? `<div class="card" style="margin-bottom:12px">${d.flags.map(f => `<div class="flagrow" style="cursor:default"><span class="ico-c" style="--c:${LV[f.lvl].c}">${ic(LV[f.lvl].icon, 18)}</span><span><span class="t">${esc(f.title)}</span><br><span class="d"><b>${f.lvl[0].toUpperCase() + f.lvl.slice(1)}</b> · ${esc(f.detail)}</span></span></div>`).join('')}</div>` : ''}
   <div class="tiles">
     <div class="tile"><div class="k">Last 7 days</div><div class="v">${a.errors.activities ? '—' : dist(d.last7)}<small> ${U().label}</small></div><div class="s">${a.errors.activities ? 'Runs unavailable' : `4-week avg ${dist(d.avg4)} ${U().label}/wk`}</div></div>
@@ -1114,13 +1213,17 @@ function renderAthlete(){
     <div class="card"><h2>Weekly ${U().label === 'mi' ? 'mileage' : 'distance'}</h2>${a.errors.activities ? '<p class="small muted">Activities unavailable.</p>' : weeklyChart(a)}</div>
     <div class="card"><h2>Fitness &amp; fatigue</h2>${loadChart(a)}</div>
   </div>
-  <div class="section"><div class="section-h"><h2>Recent activities</h2><span class="small muted">Tap one to comment</span></div>
+  <div class="section"><div class="section-h"><h2>Recent activities</h2><span class="small muted">Tap to view</span></div>
   <div class="card">${recent.length ? recent.map(r => {
-    const open = S.openRun === r.id, e = d.actToEvent.get(r.id);
+    const open = S.openRun === r.id, e = d.actToEvent.get(r.id), stub = isStub(r);
+    const meta = [r.start_date_local ? dayLabel(dayKey(r.start_date_local)) : '',
+      e || stub || a.errors.events ? '' : 'unplanned', reviewedSet().has(r.id) ? 'reviewed' : ''].filter(Boolean).join(' · ');
+    const metrics = stub ? [distL(r.distance), dur(activityDuration(r))].filter(value => value !== '—') :
+      [distL(r.distance), pace(r.distance, r.moving_time)];
     return `<button class="list-row" data-act="toggle-run" data-ath="${esc(a.id)}" data-aid="${esc(r.id)}" aria-expanded="${open}">
-        ${stIcon(isStub(r) ? 'unknown' : 'done', 15)}
-        <span class="grow"><span class="nm">${esc(activityName(r))}</span><br><span class="meta">${esc(dayLabel(dayKey(r.start_date_local)))}${e || isStub(r) || a.errors.events ? '' : ' · unplanned'}${reviewedSet().has(r.id) ? ' · reviewed' : ''}</span></span>
-        <span class="num">${distL(r.distance)}<br><span class="meta">${pace(r.distance, r.moving_time)}</span></span></button>
+        ${stIcon(stub && !e ? 'unknown' : 'done', 15)}
+        <span class="grow"><span class="nm">${esc(activityName(r))}</span>${meta ? `<br><span class="meta">${esc(meta)}</span>` : ''}</span>
+        ${metrics.length ? `<span class="num">${esc(metrics[0])}${metrics[1] ? `<br><span class="meta">${esc(metrics[1])}</span>` : ''}</span>` : ''}</button>
       ${open ? `<div style="padding:4px 0 12px">${runCard(a, r, false)}</div>` : ''}`;
   }).join('') : `<p class="muted">${a.errors.activities ? 'Activities unavailable.' : 'No activities loaded.'}</p>`}</div></div>`;
 }
@@ -1198,7 +1301,7 @@ function renderPlan(){
       ${P.result ? `<p class="small result" role="status">${esc(P.result)}</p>` : ''}
       <div class="hint">Shows up on their watch after the next sync, as long as they turned on workout sending in Intervals.icu.</div>
     </div>
-    <div class="card section"><h2>Coming up</h2>${up.length ? up.map(({ a, i }) => `<div class="list-row" style="cursor:default">${avatar(a, 'sm')}<span class="grow"><span class="nm">${esc(i.e.name || 'Workout')}</span><br><span class="meta">${esc(first(a.name))} · ${esc(dayLabel(i.day))}</span></span>
+    <div class="card section"><h2>Coming up</h2>${up.length ? up.map(({ a, i }) => `<div class="list-row" style="cursor:default">${avatar(a, 'sm')}<button class="grow event-edit" ${editEventAttrs(a, i.e, 'Edit ' + (i.e.name || 'workout') + ' for ' + first(a.name))}><span class="nm event-name">${esc(i.e.name || 'Workout')}</span><br><span class="meta">${esc(first(a.name))} · ${esc(dayLabel(i.day))}</span></button>
         ${S.confirmDelete === eventKey(a.id, i.e.id) ? `<span class="confirm"><button class="btn sm" data-act="del-yes" data-ath="${esc(a.id)}" data-ev="${esc(i.e.id)}" ${locked ? 'disabled' : ''}>Yes, delete</button><button class="btn ghost sm" data-act="del-no">Keep</button></span>` : `<button class="xbtn" data-act="del-ev" data-ath="${esc(a.id)}" data-ev="${esc(i.e.id)}" aria-label="Delete ${esc(i.e.name || 'workout')} for ${esc(first(a.name))}" ${locked ? 'disabled' : ''}>${ic('x')}</button>`}</div>`).join('') : '<p class="muted small">Nothing planned yet.</p>'}</div>
   </div></div>`;
 }
@@ -1377,17 +1480,208 @@ function setPlanPath(path, val){
   } else sec[p[2]] = val;
 }
 const eventKey = (athId, evId) => athId + '/' + evId;
+const eventPath = (athId, evId) => athletePath(athId) + '/events/' + encodeURIComponent(evId);
 async function createEvent(athId, body, connection){
   const event = await api(athletePath(athId) + '/events?upsertOnUid=true', { method: 'POST', body, connection });
   if (event?.id == null) throw invalidResponse();
   return trimEv(event);
 }
+async function addCalendarEvent(a, body, connection, demoFields){
+  const event = connection ? await createEvent(a.id, body, connection) : { ...body, ...demoFields, id: body.uid };
+  a.events = [...a.events.filter(item => String(item.id) !== String(event.id)), event];
+}
 async function removeEvent(athId, evId, connection){
   try {
-    await api(athletePath(athId) + '/events/' + encodeURIComponent(evId), { method: 'DELETE', connection });
+    await api(eventPath(athId, evId), { method: 'DELETE', connection });
   } catch (e) {
     if (e.status !== 404) throw e;
   }
+}
+function showCalendarDialog(html, submit){
+  const dialog = $('#calendar-dialog');
+  dialog.innerHTML = html;
+  const form = $('form', dialog);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!S.busy && !S.loading) submit(form);
+  });
+  if (dialog.open) $('[autofocus]', dialog)?.focus();
+  else dialog.showModal();
+}
+function openWorkoutEditor(athId, evId){
+  const a = byId(athId), e = a?.events.find(item => String(item.id) === String(evId));
+  if (!e || e.category !== 'WORKOUT' || S.busy || S.loading) return;
+  const name = e.name || 'Workout', description = e.description || '';
+  showCalendarDialog(`<h2 id="calendar-title">Edit workout</h2><p class="sub">${esc(a.name)}</p>
+    <form><fieldset>
+      <label class="f" for="edit-date">Date</label><input type="date" id="edit-date" name="date" value="${esc(dayKey(e.start_date_local))}" required>
+      <label class="f" for="edit-name">Workout name</label><input type="text" id="edit-name" name="name" value="${esc(name)}" required>
+      <label class="f" for="edit-steps">Workout steps</label><textarea id="edit-steps" name="steps" class="mono" rows="7" spellcheck="false" aria-describedby="edit-hint">
+${esc(description)}</textarea>
+      <div class="hint" id="edit-hint">Edit the workout text in Intervals.icu format.</div>
+      <div class="actions"><button type="button" class="btn ghost" data-act="close-calendar">Cancel</button><button class="btn primary" type="submit">Save changes</button></div>
+      ${visible().some(other => other !== a) ? `<div class="actions"><button type="button" class="btn sm" data-act="copy-one" data-ath="${esc(a.id)}" data-ev="${esc(e.id)}">Copy to other runners</button></div>` : ''}
+    </fieldset><p class="small result" role="alert" hidden></p></form>`, form => saveWorkoutEdit(a, e, form));
+}
+function workoutCopy(source, target, event, days){
+  const body = { ...pick(event, workoutFields), start_date_local: shiftLocalDate(event.start_date_local, days), uid: crypto.randomUUID() };
+  if (event.end_date_local) body.end_date_local = shiftLocalDate(event.end_date_local, days);
+  const hasNativeSteps = /^\s*-\s*\S/m.test(event.description || '');
+  if (!hasNativeSteps) Object.assign(body, pick(event, workoutTotals));
+  return { source, target, event, body, needsFile: !hasNativeSteps && !!event.workout_doc?.steps?.length, copied: false };
+}
+function openWeekCopy(athId){
+  const a = byId(athId);
+  if (!a || S.weekOffset !== 0 || S.busy || S.loading) return;
+  const workouts = weekWorkouts(a, mondayOf(today0()));
+  if (!workouts.length) return;
+  showCopyPreview(workouts.map(({ e }) => workoutCopy(a, a, e, 7)), 'Copy this week to next week');
+}
+function openSingleCopy(athId, evId){
+  const source = byId(athId), event = source?.events.find(e => String(e.id) === String(evId));
+  if (!event || event.category !== 'WORKOUT' || S.busy || S.loading) return;
+  const runners = visible().filter(a => a !== source);
+  showCalendarDialog(`<h2 id="calendar-title">Copy workout to other runners</h2>
+    <p class="sub">${esc(event.name || 'Workout')} · ${esc(dayLabel(dayKey(event.start_date_local)))}</p>
+    <form><fieldset><legend class="f">Other runners</legend>
+      ${runners.map((a, index) => `<label class="copy-runner"><input type="checkbox" name="runner" value="${esc(a.id)}" ${index === 0 ? 'autofocus' : ''}>${esc(a.name)}</label>`).join('')}
+      <div class="actions"><button type="button" class="btn ghost" data-act="close-calendar">Cancel</button><button class="btn primary" type="submit">Preview copy</button></div>
+    </fieldset><p class="small result" role="alert" hidden></p></form>`, form => {
+    const ids = new FormData(form).getAll('runner'), targets = runners.filter(a => ids.includes(a.id));
+    if (!targets.length) return showCalendarError(form, 'Pick at least one runner.');
+    showCopyPreview(targets.map(a => workoutCopy(source, a, event, 0)), 'Preview workout copy');
+  });
+}
+function showCopyPreview(copies, title){
+  showCalendarDialog(`<h2 id="calendar-title">${title}</h2>
+    <ul class="copy-list">${copies.map(({ target, body }) => {
+    const date = [dayLabel(dayKey(body.start_date_local)), timeLabel(body.start_date_local)].filter(Boolean).join(' · ');
+    return `<li><b>${esc(body.name || 'Workout')}</b> · ${esc(target.name)} · ${esc(date)}</li>`;
+  }).join('')}</ul>
+    <form><fieldset><div class="actions"><button type="button" class="btn ghost" data-act="close-calendar" autofocus>Cancel</button><button type="submit" class="btn primary">Confirm copy</button></div></fieldset>
+    <p class="small result" role="alert" hidden></p></form>`, form => saveWorkoutCopies(copies, form));
+}
+async function workoutFile(source, event, connection){
+  const blob = await api(eventPath(source.id, event.id) + '/download.fit', { binary: true, connection });
+  if (!blob?.size) throw { message: 'Intervals.icu returned an empty workout file.' };
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve({ filename: 'workout.fit', file_contents_base64: reader.result.split(',')[1] });
+    reader.onerror = () => reject({ message: 'Couldn’t read the workout file.' });
+    reader.readAsDataURL(blob);
+  });
+}
+async function saveWorkoutCopies(copies, form){
+  const result = $('.result', form), submit = $('button[type="submit"]', form), fieldset = $('fieldset', form);
+  S.busy = 'copy';
+  fieldset.disabled = true;
+  result.hidden = true;
+  submit.textContent = 'Copying…';
+  const failures = [], files = new Map();
+  try {
+    const connection = isDemo() ? null : activeConnection();
+    for (const copy of copies.filter(item => !item.copied)){
+      const { source, target, event, body } = copy;
+      try {
+        if (connection && copy.needsFile && !body.file_contents_base64){
+          if (!files.has(event)) files.set(event, workoutFile(source, event, connection));
+          Object.assign(body, await files.get(event));
+        }
+        await addCalendarEvent(target, body, connection, pick(event, [...workoutTotals, 'workout_doc']));
+        copy.copied = true;
+      } catch (e) { failures.push(`${target.name} · ${body.name || 'Workout'} · ${friendlyError(e, 'runner', true)}`); }
+    }
+  } catch (e) { failures.push(friendlyError(e)); }
+  finally {
+    S.busy = '';
+    if (failures.length){
+      result.textContent = `${copies.filter(copy => copy.copied).length} of ${copies.length} copied. ${failures.join(' ')}`;
+      result.hidden = false;
+      fieldset.disabled = false;
+      submit.textContent = 'Retry copy';
+      $('[data-act="close-calendar"]', form).textContent = 'Close';
+      submit.focus();
+    } else {
+      $('#calendar-dialog').close();
+      toast(`${copies.length} workout${copies.length === 1 ? '' : 's'} copied${isDemo() ? ' in demo mode' : ''}.`);
+    }
+    prepare();
+    render();
+  }
+}
+function showCalendarError(form, message){
+  const result = $('.result', form);
+  result.textContent = message;
+  result.hidden = false;
+}
+async function saveCalendarChange(form, pendingLabel, successMessage, save){
+  const result = $('.result', form), submit = $('button[type="submit"]', form), fieldset = $('fieldset', form);
+  const initialLabel = submit.textContent;
+  S.busy = 'calendar';
+  fieldset.disabled = true;
+  result.hidden = true;
+  submit.textContent = pendingLabel;
+  try {
+    await save();
+    $('#calendar-dialog').close();
+    toast(successMessage);
+  } catch (e) {
+    showCalendarError(form, friendlyError(e, 'runner', true));
+  } finally {
+    S.busy = '';
+    fieldset.disabled = false;
+    submit.textContent = initialLabel;
+    if ($('#calendar-dialog').open) submit.focus({ preventScroll: true });
+    else { prepare(); render(); }
+  }
+}
+function saveWorkoutEdit(a, e, form){
+  const fields = new FormData(form), date = fields.get('date'), name = fields.get('name').trim(), steps = fields.get('steps');
+  if (!name){ showCalendarError(form, 'Enter a workout name.'); $('#edit-name', form).focus(); return; }
+  const changes = {};
+  const days = daysBetween(parseYmd(e.start_date_local), parseYmd(date));
+  if (days){
+    changes.start_date_local = shiftLocalDate(e.start_date_local, days);
+    if (e.end_date_local) changes.end_date_local = shiftLocalDate(e.end_date_local, days);
+  }
+  if (name !== (e.name || 'Workout').trim()) changes.name = name;
+  if (steps !== (e.description || '').replace(/\r\n?/g, '\n')) changes.description = steps;
+  if (!Object.keys(changes).length){ $('#calendar-dialog').close(); return; }
+  return saveCalendarChange(form, 'Saving…', isDemo() ? 'Demo workout updated.' : 'Workout updated.', async () => {
+    let updated;
+    if (isDemo()){
+      updated = { ...e, ...changes };
+      if (changes.description != null){
+        const { m, sec } = estimate(changes.description, a.d.usualPace || DEFAULT_PACE);
+        Object.assign(updated, { distance: m || null, moving_time: Math.round(sec) || null, workout_doc: null });
+      }
+    } else {
+      updated = await api(eventPath(a.id, e.id), { method: 'PUT', body: changes, connection: activeConnection() });
+      if (String(updated?.id) !== String(e.id)) throw invalidResponse();
+      updated = trimEv(updated);
+    }
+    a.events = a.events.map(item => item === e ? updated : item);
+  });
+}
+function openRaceEditor(athId){
+  const a = byId(athId);
+  if (!a || S.busy || S.loading) return;
+  let revision, uid;
+  showCalendarDialog(`<h2 id="calendar-title">Add race</h2><p class="sub">${esc(a.name)}</p>
+    <form><fieldset>
+      <label class="f" for="race-name">Race name</label><input type="text" id="race-name" name="name" required autofocus>
+      <label class="f" for="race-date">Date</label><input type="date" id="race-date" name="date" required>
+      <label class="f" for="race-category">Race priority</label><select id="race-category" name="category">${Object.entries(RACE_CATEGORIES).map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}</select>
+      <div class="actions"><button type="button" class="btn ghost" data-act="close-calendar">Cancel</button><button type="submit" class="btn primary">Add race</button></div>
+    </fieldset><p class="small result" role="alert" hidden></p></form>`, form => {
+    const fields = new FormData(form), name = fields.get('name').trim();
+    if (!name){ showCalendarError(form, 'Enter a race name.'); $('#race-name', form).focus(); return; }
+    const body = { category: fields.get('category'), type: 'Run', name, start_date_local: fields.get('date') + 'T00:00:00' };
+    const current = JSON.stringify(body);
+    if (current !== revision){ revision = current; uid = crypto.randomUUID(); }
+    return saveCalendarChange(form, 'Adding…', isDemo() ? 'Demo race added.' : 'Race added.', () =>
+      addCalendarEvent(a, { ...body, uid }, isDemo() ? null : activeConnection()));
+  });
 }
 function validPace(step){
   const from = step.pf.trim(), to = step.pt.trim();
@@ -1419,12 +1713,12 @@ async function sendWorkout(){
       const uid = attempt?.revision === revision ? attempt.uid : crypto.randomUUID();
       P.attempts.set(a.id, { revision, uid });
       const body = { ...draft, uid };
-      let ev;
+      let demoFields;
       if (isDemo()){
         const e = estimate(text, a.d.usualPace || DEFAULT_PACE);
-        ev = { ...body, id: uid, distance: e.m, moving_time: Math.round(e.sec) };
-      } else ev = await createEvent(a.id, body, connection);
-      a.events = [...a.events.filter(item => item.id !== ev.id), ev];
+        demoFields = { distance: e.m, moving_time: Math.round(e.sec) };
+      }
+      await addCalendarEvent(a, body, connection, demoFields);
       P.attempts.delete(a.id);
       sent.push(a);
     } catch (e) { failed.push(a.name + ' · ' + friendlyError(e, 'runner', true)); }
@@ -1583,6 +1877,11 @@ document.addEventListener('click', async ev => {
     case 'p-del-sec': S.plan.sections.splice(+v.s, 1); S.plan.custom = null; render(); break;
     case 'p-reset-text': S.plan.custom = null; render(); break;
     case 'p-send': await sendWorkout(); break;
+    case 'edit-ev': openWorkoutEditor(v.ath, v.ev); break;
+    case 'copy-week': openWeekCopy(v.ath); break;
+    case 'copy-one': openSingleCopy(v.ath, v.ev); break;
+    case 'add-race': openRaceEditor(v.ath); break;
+    case 'close-calendar': if (!S.busy) $('#calendar-dialog').close(); break;
     case 'del-ev': S.confirmDelete = eventKey(v.ath, v.ev); render(); $('[data-act="del-yes"]')?.focus(); break;
     case 'del-no': S.confirmDelete = null; render(); break;
     case 'del-yes': await deleteEvent(v.ath, v.ev); break;
@@ -1633,6 +1932,7 @@ document.addEventListener('click', async ev => {
     case 'copy': copyText(v.target); break;
   }
 });
+$('#calendar-dialog').addEventListener('cancel', event => { if (S.busy) event.preventDefault(); });
 document.addEventListener('input', ev => {
   const el = ev.target;
   if (el.dataset.p && S.plan){
@@ -1675,8 +1975,24 @@ function showTip(el, x, y){
   if (el.dataset.xh){ const l = document.getElementById(el.dataset.xh); if (l){ l.setAttribute('x1', el.dataset.x); l.setAttribute('x2', el.dataset.x); l.style.display = ''; } }
 }
 function hideTip(){ tip.style.display = 'none'; document.querySelectorAll('.xh').forEach(l => l.style.display = 'none'); }
-document.addEventListener('pointermove', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el) showTip(el, e.clientX, e.clientY); else if (e.pointerType === 'mouse') hideTip(); });
-document.addEventListener('pointerdown', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el) showTip(el, e.clientX, e.clientY); else hideTip(); });
+function nearestChartPoint(event){
+  const chart = event.target.closest?.('.chart');
+  if (!chart) return null;
+  const x = new DOMPoint(event.clientX, event.clientY).matrixTransform(chart.getScreenCTM().inverse()).x;
+  let closest = null, distance = Infinity;
+  for (const point of chart.querySelectorAll('[data-tip]')){
+    const offset = Math.abs(x - point.x.baseVal.value - point.width.baseVal.value / 2);
+    if (offset < distance){ closest = point; distance = offset; }
+  }
+  return closest;
+}
+function chartPointer(event){
+  const point = nearestChartPoint(event);
+  if (point) showTip(point, event.clientX, event.clientY);
+  else hideTip();
+}
+document.addEventListener('pointermove', event => { if (event.pointerType === 'mouse') chartPointer(event); });
+document.addEventListener('pointerdown', chartPointer);
 window.addEventListener('scroll', hideTip, { passive: true });
 let wasNarrow = narrow();
 window.addEventListener('resize', () => { if (narrow() !== wasNarrow){ wasNarrow = narrow(); if (S.view === 'athlete') render(); } });
