@@ -3,12 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f9f9f7">
+<meta name="theme-color" content="#f9f9f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" sizes="180x180">
 <title>Coach Desk</title>
 <style>
 :root{
   color-scheme: light;
-  --page:#f9f9f7; --surface:#fcfcfb; --soft:#f0efec; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+  --page:#f9f9f7; --surface:#fcfcfb; --soft:#f0efec; --ink:#0b0b0b; --ink2:#52514e; --muted:#686762;
   --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,.10);
   --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300; --s7:#6250d6; --s8:#e34948;
   --seq-light:#86b6ef;
@@ -21,10 +26,10 @@
 @media (prefers-color-scheme: dark){
   :root{
     color-scheme: dark;
-    --page:#0d0d0d; --surface:#1a1a19; --soft:#262624; --ink:#f0efec; --ink2:#c3c2b7; --muted:#898781;
+    --page:#0d0d0d; --surface:#1a1a19; --soft:#262624; --ink:#f0efec; --ink2:#c3c2b7; --muted:#a3a19a;
     --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10);
     --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#0ca30c; --s7:#9085e9; --s8:#e66767;
-    --seq-light:#184f95; --goodText:#0ca30c;
+    --seq-light:#8bbbf3; --goodText:#0ca30c;
     --btn:#f0efec; --btnInk:#0b0b0b;
   }
 }
@@ -39,7 +44,7 @@ header.top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .top .spacer{flex:1}
 .sync{font-size:13px;color:var(--ink2);text-align:right}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--ink2);border:1px solid var(--border)}
-.iconbtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;cursor:pointer}
+.iconbtn{width:44px;height:44px;border-radius:10px;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;cursor:pointer}
 .iconbtn:hover{background:var(--soft)}
 .spin svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -73,7 +78,7 @@ h3{font-size:15px;margin:0 0 8px}
 .tile .v{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums}
 .tile .v small{font-size:14px;font-weight:600;color:var(--ink2)}
 .tile .s{font-size:12.5px;color:var(--muted);margin-top:2px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:12px}
 .acard{cursor:pointer;text-align:left;width:100%;display:block}
 .acard:hover{border-color:color-mix(in srgb,var(--ink) 25%,transparent)}
 .ahead{display:flex;align-items:center;gap:10px}
@@ -111,11 +116,14 @@ h3{font-size:15px;margin:0 0 8px}
 .tog{display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 6px;border-radius:999px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-weight:600;font-size:13.5px}
 .tog[aria-pressed="true"]{background:var(--btn);color:var(--btnInk);border-color:var(--btn)}
 .tog.plain{padding:6px 12px}
-label.f{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:14px 0 6px}
-input[type=text],input[type=password],input[type=number],input[type=date],select,textarea{width:100%;padding:9px 11px;border-radius:9px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);background:var(--surface);min-height:40px}
+.f{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:14px 0 6px}
+input[type=text],input[type=password],input[type=number],input[type=date],select,textarea{width:100%;min-width:0;padding:9px 11px;border-radius:9px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);background:var(--surface);min-height:44px}
 textarea{resize:vertical;line-height:1.45}
 textarea.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px}
-input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--s1);outline-offset:1px}
+input:focus,select:focus,textarea:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--s1);outline-offset:1px}
+button,summary{min-height:44px}
+button:disabled{opacity:.5;cursor:not-allowed}
+summary{align-content:center}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:560px){.row{grid-template-columns:1fr}}
 .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
@@ -136,7 +144,7 @@ details.wo{margin-top:6px;font-size:13px}
 details.wo summary{cursor:pointer;color:var(--ink2)}
 details.wo pre{white-space:pre-wrap;background:var(--soft);padding:10px;border-radius:9px;margin:6px 0 0;font-size:12.5px}
 .thread{margin-top:10px;display:flex;flex-direction:column;gap:6px}
-.msg{background:var(--soft);border-radius:10px;padding:8px 11px;font-size:14px;max-width:92%}
+.msg{background:var(--soft);border-radius:10px;padding:8px 11px;font-size:14px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere}
 .msg.mine{align-self:flex-end;background:color-mix(in srgb,var(--s1) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--s1) 30%,transparent)}
 .msg-h{font-size:12px;color:var(--ink2);margin-bottom:1px}
 .reply{margin-top:10px}
@@ -181,11 +189,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 #tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--page);font-size:12.5px;padding:6px 9px;border-radius:8px;max-width:260px;display:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--safe-b));z-index:60;background:var(--ink);color:var(--page);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
-.step{display:grid;grid-template-columns:minmax(0,1.3fr) 76px 92px minmax(0,1.5fr) 36px;gap:6px;align-items:center;margin-top:6px}
+.step{display:grid;grid-template-columns:minmax(0,1.3fr) 64px 80px minmax(0,1.5fr) 44px;gap:6px;align-items:center;margin-top:6px}
 .step .pace{display:flex;gap:4px;align-items:center;grid-column:2 / span 3;font-size:13px;color:var(--ink2)}
 .step .pace input{width:84px}
 @media (max-width:640px){
-  .step{grid-template-columns:72px 88px minmax(0,1fr) 36px}
+  .step{grid-template-columns:55px 68px minmax(0,1fr) 44px}
   .step .cue{grid-column:1 / span 4}
   .step .pace{grid-column:1 / span 4}
 }
@@ -194,7 +202,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .sec-h input[type=text]{font-weight:700;max-width:220px}
 .sec-h input[type=number]{width:70px}
 .sec-h .x{margin-left:auto}
-.xbtn{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--surface);cursor:pointer;display:grid;place-items:center;color:var(--ink2)}
+.xbtn{width:44px;height:44px;flex:none;border-radius:8px;border:1px solid var(--border);background:var(--surface);cursor:pointer;display:grid;place-items:center;color:var(--ink2)}
 .xbtn:hover{background:var(--soft);color:var(--ink)}
 .empty{text-align:center;padding:30px 16px;color:var(--ink2)}
 .empty svg{color:var(--good)}
@@ -202,10 +210,28 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .athhead{display:flex;align-items:center;gap:14px;margin:6px 0 14px}
 .athhead .grow{flex:1;min-width:0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two>*{min-width:0}
 @media (max-width:860px){.two{grid-template-columns:1fr}}
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--border)}
 .setrow:first-child{border-top:0}
 .setrow input[type=number]{width:90px}
+.checks{list-style:none;padding:0;margin:8px 0;font-size:13px;overflow-wrap:anywhere}
+.checks li+li{margin-top:6px}
+.checks h3{margin-top:12px}
+.checks .line{align-items:baseline}
+.checks .line svg{margin:0;vertical-align:middle}
+.result{margin:12px 0 0;overflow-wrap:anywhere}
+.day .its,.run-h>div,.ahead>span,.line>span{overflow-wrap:anywhere}
+@media (max-width:370px){
+  .wrap{padding-inline:calc(10px + var(--safe-l)) calc(10px + var(--safe-r))}
+  .athhead{gap:8px}
+  .athhead .av{display:none}
+  .confirm{flex-wrap:wrap;justify-content:flex-end}
+}
+@media (prefers-reduced-motion:reduce){
+  .spin svg{animation:none}
+  #toast{transition:none}
+}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;background:var(--soft);padding:1px 5px;border-radius:5px}
 ol.steps{padding-left:20px;margin:6px 0}
 ol.steps li{margin:4px 0}
@@ -216,7 +242,7 @@ ol.steps li{margin:4px 0}
 <div class="wrap">
   <header class="top" id="hdr"></header>
   <nav class="tabs" id="nav" aria-label="Main"></nav>
-  <main id="view" aria-live="polite"></main>
+  <main id="view"></main>
 </div>
 <div id="tip" role="tooltip"></div>
 <div id="toast" role="status"></div>
@@ -277,14 +303,20 @@ const store = {
 const DEFAULTS = { mode: 'demo', apiKey: '', base: 'https://intervals.icu', units: 'mi', jump: 30, missed: 2, formFloor: -30, rhr: 5, hrv: 15, hidden: [], extraIds: [], groupLink: '' };
 const S = {
   settings: Object.assign({}, DEFAULTS, store.get('settings', {})),
-  reviewed: { demo: new Set(), live: new Set(store.get('reviewed.live', [])) },
+  reviewed: { demo: new Set(store.get('reviewed.demo', [])), live: new Set(store.get('reviewed.live', [])) },
   data: null, view: 'today', athleteId: null, weekOffset: 0, openRun: null,
-  loading: false, error: null, lastSync: null, plan: null, confirmDelete: null, sending: false, showReviewed: false
+  demoData: null, demoDay: '', connection: null, loading: false, error: null, lastSync: null,
+  plan: null, confirmDelete: null, busy: '', checks: null, testResult: null, testCleanup: null,
+  commentDrafts: new Map()
 };
 function saveSettings(){ store.set('settings', S.settings); }
 const isDemo = () => S.settings.mode !== 'live';
 const reviewedSet = () => isDemo() ? S.reviewed.demo : S.reviewed.live;
-function markReviewed(id){ reviewedSet().add(id); if (!isDemo()) store.set('reviewed.live', [...S.reviewed.live].slice(-500)); }
+function markReviewed(id){
+  const reviewed = reviewedSet();
+  reviewed.add(id);
+  store.set(isDemo() ? 'reviewed.demo' : 'reviewed.live', [...reviewed].slice(-500));
+}
 
 /* ---------- units ---------- */
 const U = () => S.settings.units === 'km' ? { d: 1000, label: 'km', pace: '/km' } : { d: 1609.344, label: 'mi', pace: '/mi' };
@@ -333,14 +365,21 @@ const LV = {
   good: { c: 'var(--good)', icon: 'check', rank: 0 },
   neutral: { c: 'var(--muted)', icon: 'ring', rank: 0 }
 };
-function chip(lvl, text){ const l = LV[lvl] || LV.neutral; return `<span class="chip" style="--c:${l.c}">${ic(l.icon, 14)}${esc(text)}</span>`; }
+function chip(lvl, text){
+  const l = LV[lvl] || LV.neutral;
+  return `<span class="chip" style="--c:${l.c}">${ic(l.icon, 14)}${l.rank ? `<span class="sr">${lvl} </span>` : ''}${esc(text)}</span>`;
+}
 const ST = {
   done: { c: 'var(--good)', icon: 'check', label: 'Done' },
   missed: { c: 'var(--crit)', icon: 'x', label: 'Missed' },
   today: { c: 'var(--s1)', icon: 'clock', label: 'Today' },
-  planned: { c: 'var(--muted)', icon: 'ring', label: 'Planned' }
+  planned: { c: 'var(--muted)', icon: 'ring', label: 'Planned' },
+  unknown: { c: 'var(--warn)', icon: 'info', label: 'Status unavailable' }
 };
-function stIcon(state, size = 15){ const s = ST[state]; return `<span class="ico-c" style="--c:${s.c}" title="${s.label}">${ic(s.icon, size)}</span><span class="sr">${s.label}</span>`; }
+function stIcon(state, size = 15, label = true){
+  const s = ST[state];
+  return `<span class="ico-c" style="--c:${s.c}">${ic(s.icon, size)}</span>${label ? `<span class="sr">${s.label}</span>` : ''}`;
+}
 
 /* ---------- athlete colors: fixed categorical order, follows the athlete ---------- */
 const SERIES = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s6)', 'var(--s7)', 'var(--s8)'];
@@ -350,7 +389,7 @@ function avatar(a, cls = ''){ return `<span class="av ${cls}" style="--c:${SERIE
 function stp(amt, unit, target, cue = ''){ return { amt, unit, target, cue, pf: '', pt: '' }; }
 const ZONES = [['Z1', 'Z1 · Recovery'], ['Z2', 'Z2 · Easy'], ['Z3', 'Z3 · Tempo'], ['Z4', 'Z4 · Threshold'], ['Z5', 'Z5 · Fast']];
 const UNITS = [['min', 'min'], ['sec', 'sec'], ['mi', 'mi'], ['km', 'km'], ['m', 'meters']];
-const TPLS = [['easy', 'Easy'], ['long', 'Long run'], ['tempo', 'Tempo'], ['threshold', 'Threshold'], ['intervals', 'Intervals'], ['hills', 'Hills'], ['strides', 'Strides'], ['recovery', 'Recovery']];
+const TPLS = [['easy', 'Easy'], ['long', 'Long run'], ['tempo', 'Tempo'], ['threshold', 'Threshold 3×8 min'], ['intervals', 'Intervals 6×800m'], ['hills', 'Hills 8×60s'], ['strides', 'Easy + strides'], ['recovery', 'Recovery']];
 function tpl(key){
   const km = S.settings.units === 'km';
   const L = (mi, z = 'Z2') => km ? stp(Math.round(mi * 1.609), 'km', z) : stp(mi, 'mi', z);
@@ -370,12 +409,12 @@ function tpl(key){
 const unitTok = u => ({ min: 'm', sec: 's', mi: 'mi', km: 'km', m: 'mtr' })[u] || 'm';
 const numTok = n => { const x = +n; return Number.isInteger(x) ? String(x) : String(+x.toFixed(2)); };
 function stepLine(st, metric){
-  const amt = +st.amt; if (!(amt > 0)) return null;
+  const amt = +st.amt; if (!Number.isFinite(amt) || !(amt > 0)) return null;
   let tgt;
   if (st.target === 'custom' && metric === 'Pace'){
     const a = String(st.pf || '').trim(), b = String(st.pt || '').trim();
     const u = S.settings.units === 'km' ? '/km' : '/mi';
-    tgt = a ? (b ? a + '-' + b : a) + u + ' Pace' : 'Z2 Pace';
+    tgt = a ? (b ? a + '-' + b : a) + (st.paceUnit || u) + ' Pace' : 'Z2 Pace';
   } else tgt = (st.target === 'custom' ? 'Z2' : st.target) + ' ' + metric;
   const cue = String(st.cue || '').replace(/[\r\n]+/g, ' ').trim();
   return '- ' + (cue ? cue + ' ' : '') + numTok(amt) + unitTok(st.unit) + ' ' + tgt;
@@ -391,125 +430,255 @@ function buildText(sections, metric){
   }
   return out.join('\n').trim();
 }
-function estimate(sections){
-  let sec = 0, m = 0;
-  for (const s of sections){
-    const r = Math.max(1, Math.round(+s.reps || 1));
-    for (const st of s.steps){
-      const a = +st.amt || 0;
-      if (st.unit === 'min') sec += a * 60 * r; else if (st.unit === 'sec') sec += a * r;
-      else if (st.unit === 'mi') m += a * 1609.344 * r; else if (st.unit === 'km') m += a * 1000 * r; else if (st.unit === 'm') m += a * r;
+const DEFAULT_PACE = 9.5 * 60 / 1609.344;
+const ABSOLUTE_PACE = /\b(\d+:\d{2})(?:-(\d+:\d{2}))?\/(mi|km)\s+Pace\b/i;
+const paceSeconds = value => {
+  const [min, sec] = value.split(':').map(Number);
+  return min * 60 + sec;
+};
+function estimate(text, typicalPace = DEFAULT_PACE){
+  let sec = 0, m = 0, reps = 1, incomplete = false;
+  const distanceUnits = { mtr: 1, km: 1000, mi: 1609.344 };
+  const timeUnits = { h: 3600, m: 60, s: 1 };
+  for (const line of text.split('\n').map(s => s.trim())){
+    if (!line.startsWith('-')){
+      reps = Number(line.match(/\b(\d+)x$/i)?.[1]) || 1;
+      continue;
     }
+    const target = line.match(ABSOLUTE_PACE);
+    const midpoint = target ? (paceSeconds(target[1]) + paceSeconds(target[2] || target[1])) / 2 : 0;
+    const secondsPerMeter = midpoint > 0 ? midpoint / distanceUnits[target[3].toLowerCase()] : typicalPace;
+    const distance = line.match(/\b(\d+(?:\.\d+)?)\s*(mtr|km|mi)\b/i);
+    const time = line.match(/\b(?:\d+(?:\.\d+)?\s*[hms])+\b/i);
+    if (distance){
+      const meters = Number(distance[1]) * distanceUnits[distance[2].toLowerCase()] * reps;
+      m += meters;
+      sec += meters * secondsPerMeter;
+    } else if (time){
+      const seconds = Array.from(time[0].matchAll(/(\d+(?:\.\d+)?)\s*([hms])/gi))
+        .reduce((total, [, amount, unit]) => total + Number(amount) * timeUnits[unit.toLowerCase()], 0) * reps;
+      sec += seconds;
+      m += seconds / secondsPerMeter;
+    } else incomplete = true;
   }
-  return { sec, m };
+  return { sec, m, incomplete };
 }
 
 /* ---------- Intervals.icu API ---------- */
-async function api(path, opts = {}){
-  const base = String(S.settings.base || DEFAULTS.base).replace(/\/+$/, '');
-  const headers = { Authorization: 'Basic ' + btoa('API_KEY:' + String(S.settings.apiKey).trim()) };
-  if (opts.body) headers['Content-Type'] = 'application/json';
-  const res = await fetch(base + '/api/v1' + path, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
-  if (!res.ok){ const e = new Error('HTTP ' + res.status); e.status = res.status; throw e; }
-  const ct = res.headers.get('content-type') || '';
-  return ct.includes('json') ? res.json() : res.text();
-}
-function friendlyError(e){
-  if (e && (e.status === 401 || e.status === 403)) return 'Intervals.icu didn’t accept that API key. Check it in Settings (Intervals.icu → Settings → Developer Settings).';
-  if (e && e.status) return 'Intervals.icu returned an error (' + e.status + '). Try refreshing in a minute.';
-  return 'Couldn’t reach Intervals.icu from here. If you’re looking at the preview inside Claude, live data is blocked there — open the app from its own web address. Otherwise check your internet connection.';
-}
-const pick = (o, keys) => { const r = {}; if (o) for (const k of keys) if (o[k] !== undefined) r[k] = o[k]; return r; };
-const trimAct = a => pick(a, ['id', 'start_date_local', 'type', 'name', 'distance', 'moving_time', 'elapsed_time', 'average_heartrate', 'icu_training_load', 'paired_event_id', 'device_name', 'source', 'icu_rpe', 'total_elevation_gain', 'description', '_note']);
-const trimEv = e => pick(e, ['id', 'start_date_local', 'category', 'type', 'name', 'description', 'distance', 'moving_time', 'icu_training_load', 'paired_activity_id']);
-const trimW = w => pick(w, ['id', 'ctl', 'atl', 'rampRate', 'restingHR', 'hrv', 'soreness', 'injury', 'fatigue']);
-function parseSummary(sum){
-  const arr = Array.isArray(sum) ? sum : (sum && (sum.athletes || sum.data)) || [];
-  const out = [];
-  for (const s of arr){
-    const id = s.athlete_id || s.athleteId || s.id; if (!id || out.some(x => x.id === id)) continue;
-    const name = s.athlete_name || s.name || [s.firstname, s.lastname].filter(Boolean).join(' ') || String(id);
-    out.push({ id: String(id), name });
+function connectionSettings(){
+  const key = S.settings.apiKey.trim();
+  if (!key) throw { message: 'Add your Intervals.icu API key in Settings first.' };
+  if (!/^[\x21-\x7e]+$/.test(key)) throw { message: 'Copy your API key again from Intervals.icu Developer Settings.' };
+  let url;
+  try { url = new URL(S.settings.base.trim() || DEFAULTS.base); } catch (e) {}
+  const loopback = url && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+  if (!url || (url.protocol !== 'https:' && !(loopback && url.protocol === 'http:')) ||
+      url.username || url.password || url.search || url.hash || !/^\/(?:api\/v1\/?)?$/.test(url.pathname)){
+    throw { message: 'Enter the HTTPS API address, for example https://intervals.icu.' };
   }
-  return out;
+  return { base: url.origin + '/api/v1', key };
 }
+const sameConnection = (a, b) => a && b && a.base === b.base && a.key === b.key;
+function activeConnection(){
+  const connection = connectionSettings();
+  if (!sameConnection(connection, S.connection)) throw { message: 'Use Connect & load in Settings with this key and API address first.' };
+  return connection;
+}
+function invalidResponse(){ return { message: 'Intervals.icu returned unexpected data. Check the API address and try again.' }; }
+async function api(path, { method = 'GET', body, connection = S.connection } = {}){
+  const headers = { Accept: 'application/json', Authorization: 'Basic ' + btoa('API_KEY:' + connection.key) };
+  if (body != null) headers['Content-Type'] = 'application/json';
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const res = await fetch(connection.base + path, {
+      method, headers, body: body == null ? undefined : JSON.stringify(body),
+      credentials: 'omit', redirect: 'error', cache: 'no-store', signal: controller.signal
+    });
+    if (!res.ok) throw { status: res.status };
+    if (method === 'DELETE' || res.status === 204) return null;
+    try { return await res.json(); } catch (e) { throw invalidResponse(); }
+  } finally { clearTimeout(timeout); }
+}
+async function apiList(path, options){
+  const rows = await api(path, options);
+  if (!Array.isArray(rows)) throw invalidResponse();
+  return rows;
+}
+function friendlyError(e, subject = 'account', writing = false){
+  if (e.status === 401) return 'API key rejected. Check Intervals.icu → Settings → Developer Settings, then try again.';
+  if (e.status === 403){
+    if (subject === 'runner') return writing
+      ? 'Intervals.icu denied the change. Check that you have coach access with permission to edit this runner’s calendar or activity.'
+      : 'Intervals.icu denied access to this runner. Check the athlete ID, accepted coach request and the runner’s data sharing settings.';
+    return 'Intervals.icu denied access for this account. Check the API key and permissions in Intervals.icu.';
+  }
+  if (e.status === 404) return 'Intervals.icu couldn’t find this item. Check the ID or refresh the data.';
+  if (e.status === 422) return 'Intervals.icu couldn’t use this workout or activity. Check the workout text or the activity’s source.';
+  if (e.status === 429) return 'Intervals.icu is limiting requests. Wait a few minutes before trying again.';
+  if (e.status) return 'Intervals.icu returned an error (' + e.status + '). Try again in a minute.';
+  if (e.name === 'AbortError') return 'Intervals.icu took too long to respond. Try again in a minute.';
+  if (e instanceof TypeError) return 'Couldn’t reach Intervals.icu. Check your internet connection and API address. Your browser may be blocking cross-origin requests.';
+  return e.message || 'Couldn’t reach Intervals.icu. Try again.';
+}
+const pick = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
+const trimAct = a => pick(a, ['id', 'start_date_local', 'type', 'name', 'distance', 'moving_time', 'elapsed_time', 'average_heartrate', 'icu_training_load', 'paired_event_id', 'device_name', 'source', 'icu_rpe', '_note']);
+const trimEv = e => pick(e, ['id', 'start_date_local', 'category', 'type', 'name', 'description', 'distance', 'moving_time', 'workout_doc', 'uid']);
+const trimW = w => pick(w, ['id', 'ctl', 'atl', 'restingHR', 'hrv', 'soreness', 'injury']);
+const athletePath = id => '/athlete/' + encodeURIComponent(id);
+const messagesPath = id => '/activity/' + encodeURIComponent(id) + '/messages';
+const athleteName = (row, fallback) => row.name || [row.firstname, row.lastname].filter(Boolean).join(' ') || fallback;
+async function keyOwner(connection){
+  const me = await api('/athlete/0', { connection });
+  if (!me?.id) throw invalidResponse();
+  return { id: String(me.id), name: athleteName(me, 'Coach') };
+}
+async function liveRoster(me, connection){
+  const rows = await apiList('/athletes', { connection });
+  const list = new Map();
+  for (const row of rows){
+    const id = String(row.id || '');
+    if (id && id !== me.id && (row.icu_coach === true || row.icu_permission === 'WRITE')){
+      list.set(id, { id, name: athleteName(row, id) });
+    }
+  }
+  for (const id of S.settings.extraIds){
+    if (id !== me.id && !list.has(id)) list.set(id, { id, name: id });
+  }
+  return [...list.values()];
+}
+const RESOURCE_LABELS = { activities: 'Activities', events: 'Calendar workouts', wellness: 'Wellness', comments: 'Comments' };
+function resourcePaths(id, days, futureDays = 0){
+  const t = today0(), oldest = ymd(addDays(t, -days)), newest = ymd(t);
+  const prefix = athletePath(id);
+  return {
+    activities: prefix + '/activities?oldest=' + oldest + '&newest=' + ymd(addDays(t, 1)) + 'T00:00:00',
+    events: prefix + '/events?oldest=' + oldest + '&newest=' + ymd(addDays(t, futureDays)) + '&category=WORKOUT',
+    wellness: prefix + '/wellness?oldest=' + oldest + '&newest=' + newest
+  };
+}
+async function readRunner(id, connection, days, futureDays){
+  const paths = resourcePaths(id, days, futureDays);
+  const keys = Object.keys(paths);
+  const results = await Promise.allSettled(keys.map(key => apiList(paths[key], { connection })));
+  return Object.fromEntries(keys.map((key, i) => [key, results[i]]));
+}
+const isStravaStub = a => a.source === 'STRAVA' && !a.distance;
+const isGarminStub = a => a.source === 'GARMIN_CONNECT' && !a.distance && !a.moving_time && (!a.type || isRun(a));
+const isStub = a => isStravaStub(a) || isGarminStub(a);
 function deviceOf(acts){
-  const withDev = acts.filter(a => a.device_name).sort((x, y) => String(y.start_date_local).localeCompare(String(x.start_date_local)));
-  if (withDev.length) return withDev[0].device_name;
-  const src = (acts.find(a => a.source) || {}).source || '';
-  return ({ GARMIN_CONNECT: 'Garmin', COROS: 'COROS', SUUNTO: 'Suunto', STRAVA: 'Strava (not a direct watch link)', POLAR: 'Polar', WAHOO: 'Wahoo' })[src] || '';
+  const sorted = acts.slice().sort((x, y) => String(y.start_date_local).localeCompare(String(x.start_date_local)));
+  const runs = sorted.filter(isRun);
+  const model = runs.find(a => a.device_name) || sorted.find(a => a.device_name);
+  if (model) return model.device_name;
+  const src = (runs.find(a => a.source) || sorted.find(a => a.source))?.source;
+  return ({ GARMIN_CONNECT: 'Garmin', COROS: 'COROS', SUUNTO: 'Suunto', STRAVA: 'Strava', POLAR: 'Polar', WAHOO: 'Wahoo' })[src] || '';
 }
 
+async function loadRunner(row, connection){
+  const profile = row.name === row.id ? api(athletePath(row.id), { connection }).catch(() => null) : null;
+  const data = await readRunner(row.id, connection, 180, 35);
+  const value = (key, trim) => (data[key].value || []).filter(item => item && item.id != null).map(trim);
+  const tk = ymd(today0());
+  const activities = value('activities', trimAct).filter(a => a.start_date_local && dayKey(a.start_date_local) <= tk)
+    .map(a => ({ ...a, id: String(a.id) }));
+  const errors = Object.fromEntries(Object.entries(data).filter(([, result]) => result.status === 'rejected')
+    .map(([key, result]) => [key, friendlyError(result.reason, 'runner')]));
+  const name = athleteName(await profile || row, row.name);
+  return {
+    id: row.id, name, activities, events: value('events', trimEv), wellness: value('wellness', trimW),
+    device: deviceOf(activities), messages: new Map(), pendingMessages: new Map(), errors
+  };
+}
 async function loadLive(){
-  if (!String(S.settings.apiKey).trim()){
-    S.data = { me: null, athletes: [] }; S.error = 'Add her Intervals.icu API key in Settings to load live data.'; render(); return;
-  }
-  S.loading = true; S.error = null; render();
+  if (S.loading || S.busy) return;
+  S.loading = true;
+  S.error = null;
+  let connection;
   try {
-    const me = await api('/athlete/0');
-    let list = [];
-    try { list = parseSummary(await api('/athlete/0/athlete-summary.json')); } catch (e) { console.warn('athlete-summary failed', e); }
-    list = list.filter(x => x.id !== String(me.id));
-    for (const id of S.settings.extraIds) if (!list.some(x => x.id === id)) list.push({ id, name: id });
-    const t = today0(), oldest = ymd(addDays(t, -90)), newest = ymd(t), evNewest = ymd(addDays(t, 35));
-    const athletes = await Promise.all(list.map(async x => {
-      const a = { id: x.id, name: x.name, device: '', activities: [], events: [], wellness: [], messages: {}, err: null };
-      try {
-        const [acts, evs, wel, prof] = await Promise.all([
-          api(`/athlete/${encodeURIComponent(x.id)}/activities?oldest=${oldest}&newest=${newest}`),
-          api(`/athlete/${encodeURIComponent(x.id)}/events?oldest=${oldest}&newest=${evNewest}`),
-          api(`/athlete/${encodeURIComponent(x.id)}/wellness?oldest=${oldest}&newest=${newest}`).catch(() => []),
-          x.name === x.id ? api(`/athlete/${encodeURIComponent(x.id)}`).catch(() => null) : Promise.resolve(null)
-        ]);
-        a.activities = (Array.isArray(acts) ? acts : []).map(trimAct);
-        a.events = (Array.isArray(evs) ? evs : []).map(trimEv);
-        a.wellness = (Array.isArray(wel) ? wel : []).map(trimW);
-        if (prof && prof.name) a.name = prof.name;
-        a.device = deviceOf(a.activities);
-      } catch (e) { a.err = friendlyError(e); }
-      return a;
-    }));
-    S.data = { me: { id: String(me.id), name: me.name || 'Coach' }, athletes };
+    connection = connectionSettings();
+    if (!sameConnection(S.connection, connection)){
+      S.data = { me: null, athletes: [] };
+      S.lastSync = null;
+    }
+    render();
+    const me = await keyOwner(connection);
+    const list = await liveRoster(me, connection);
+    const athletes = await Promise.all(list.map(row => loadRunner(row, connection)));
+    S.data = { me, athletes };
+    S.connection = connection;
     S.lastSync = new Date();
-  } catch (e) { S.error = friendlyError(e); if (!S.data) S.data = { me: null, athletes: [] }; }
-  S.loading = false; prepare(); render();
+  } catch (e) {
+    S.error = friendlyError(e);
+    if (!sameConnection(S.connection, connection) || e.status === 401){
+      S.data = { me: null, athletes: [] };
+      S.connection = null;
+      S.lastSync = null;
+    }
+  } finally {
+    S.loading = false;
+    prepare();
+    render();
+  }
 }
 function reload(){ if (isDemo()) loadDemo(); else loadLive(); }
 
 /* ---------- training load (fallback when wellness has no fitness numbers) ---------- */
-function loadSeries(acts, from, to, seed = 0){
+function loadSeries(acts, wellness, from, to){
   const daily = {};
   for (const a of acts){ const k = dayKey(a.start_date_local); daily[k] = (daily[k] || 0) + (+a.icu_training_load || 0); }
-  let ctl = seed, atl = seed; const out = [];
+  const byDay = new Map(wellness.map(w => [w.id, w]));
+  let ctl = 0, atl = 0;
+  const out = [];
   for (let d = new Date(from); d <= to; d = addDays(d, 1)){
-    const L = daily[ymd(d)] || 0; ctl += (L - ctl) / 42; atl += (L - atl) / 7;
-    out.push({ day: ymd(d), ctl, atl });
+    const day = ymd(d), load = daily[day] || 0, w = byDay.get(day);
+    ctl = w?.ctl ?? ctl + (load - ctl) / 42;
+    atl = w?.atl ?? atl + (load - atl) / 7;
+    out.push({ day, ctl, atl });
   }
   return out;
 }
 
 /* ---------- derived numbers + flags for one athlete ---------- */
-const isRun = a => /run/i.test(a.type || '');
-function sameSport(a, b){ return isRun({ type: a }) === isRun({ type: b }); }
+const isRun = a => ['Run', 'TrailRun', 'VirtualRun'].includes(a.type);
+function sport(type){
+  if (isRun({ type })) return 'Run';
+  if (['Ride', 'VirtualRide', 'MountainBikeRide', 'GravelRide', 'TrackRide', 'EBikeRide', 'EMountainBikeRide', 'Cyclocross'].includes(type)) return 'Ride';
+  return type;
+}
 function median(v){ if (!v.length) return null; const s = v.slice().sort((a, b) => a - b); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+function recentPace(runs, t){
+  const from = ymd(addDays(t, -42));
+  return median(runs.filter(r => r.distance > 500 && r.moving_time > 0 && dayKey(r.start_date_local) >= from)
+    .map(r => r.moving_time / r.distance));
+}
 
 function derive(a){
   const F = S.settings, t = today0(), tk = ymd(t);
   const acts = (a.activities || []).slice().sort((x, y) => String(y.start_date_local).localeCompare(String(x.start_date_local)));
-  const runs = acts.filter(isRun);
-  const ev = (a.events || []).filter(e => e.category === 'WORKOUT').sort((x, y) => String(x.start_date_local).localeCompare(String(y.start_date_local)));
+  const runs = acts.filter(r => isRun(r) && !isStub(r));
+  const ev = a.events.filter(e => e.category === 'WORKOUT' && e.start_date_local)
+    .sort((x, y) => String(x.start_date_local).localeCompare(String(y.start_date_local)));
 
   // match planned workouts to completed activities
-  const used = new Set(), match = new Map();
-  for (const e of ev){ const act = acts.find(x => x.paired_event_id != null && String(x.paired_event_id) === String(e.id)); if (act){ used.add(act.id); match.set(e.id, act); } }
+  const pairs = new Map(), match = new Map(), used = new Set();
+  for (const act of acts){
+    if (act.paired_event_id != null && !pairs.has(String(act.paired_event_id))) pairs.set(String(act.paired_event_id), act);
+  }
+  for (const e of ev){
+    const act = pairs.get(String(e.id));
+    if (act) match.set(e.id, act);
+  }
   for (const e of ev){
     if (match.has(e.id)) continue;
-    const act = acts.find(x => !used.has(x.id) && dayKey(x.start_date_local) === dayKey(e.start_date_local) && sameSport(x.type, e.type || 'Run'));
+    const act = acts.find(x => x.paired_event_id == null && !isStub(x) && !used.has(x.id) &&
+      dayKey(x.start_date_local) === dayKey(e.start_date_local) && sport(x.type) === sport(e.type || 'Run'));
     if (act){ used.add(act.id); match.set(e.id, act); }
   }
   const evInfo = ev.map(e => {
-    const act = match.get(e.id) || null, day = dayKey(e.start_date_local), diff = daysBetween(t, parseYmd(day));
-    return { e, act, day, state: act ? 'done' : diff < 0 ? 'missed' : diff === 0 ? 'today' : 'planned' };
+    const act = match.get(e.id) || null, day = dayKey(e.start_date_local);
+    const state = act ? 'done' : day < tk ? (a.errors.activities ? 'unknown' : 'missed') : day === tk ? 'today' : 'planned';
+    return { e, act, day, state };
   });
   const actToEvent = new Map(); evInfo.forEach(i => { if (i.act) actToEvent.set(i.act.id, i.e); });
 
@@ -518,21 +687,30 @@ function derive(a){
   const last7 = sumDist(addDays(t, -6), t), avg4 = sumDist(addDays(t, -34), addDays(t, -7)) / 4;
   const mon = mondayOf(t), weeks = [];
   for (let i = 11; i >= 0; i--){ const ws = addDays(mon, -7 * i); weeks.push({ start: ymd(ws), dist: sumDist(ws, addDays(ws, 6)), partial: i === 0 }); }
-  const secPerM = median(runs.filter(r => r.distance > 500 && r.moving_time && dayKey(r.start_date_local) >= ymd(addDays(t, -42))).map(r => r.moving_time / r.distance)) || (9.5 * 60 / 1609.344);
-  const plannedDistOf = e => (+e.distance > 0) ? +e.distance : (+e.moving_time > 0 ? e.moving_time / secPerM : 0);
+  const usualPace = recentPace(runs, t);
+  const secPerM = usualPace || DEFAULT_PACE;
+  const plannedDistOf = e => {
+    if (e.distance > 0) return e.distance;
+    if (e.workout_doc?.distance > 0) return e.workout_doc.distance;
+    if (e.description) {
+      const estimated = estimate(e.description, secPerM);
+      if (estimated.m && !estimated.incomplete) return estimated.m;
+    }
+    return (e.moving_time || e.workout_doc?.duration || 0) / secPerM;
+  };
   const weekEv = evInfo.filter(i => i.day >= ymd(mon) && i.day <= ymd(addDays(mon, 6)));
-  const plannedWeek = weekEv.reduce((s, i) => s + plannedDistOf(i.e), 0);
+  const plannedWeek = weekEv.filter(i => isRun(i.e)).reduce((s, i) => s + plannedDistOf(i.e), 0);
   const thisWeek = sumDist(mon, t);
 
   // compliance: planned workouts in the last 7 days (today counts once done)
-  const win = evInfo.filter(i => i.day >= ymd(addDays(t, -6)) && i.day <= tk && i.state !== 'today');
+  const win = evInfo.filter(i => i.day >= ymd(addDays(t, -6)) && i.day <= tk);
   const done = win.filter(i => i.state === 'done').length, missed = win.filter(i => i.state === 'missed').length;
+  const runsDone = win.filter(i => i.state === 'done' && isRun(i.e)).length;
+  const runsMissed = win.filter(i => i.state === 'missed' && isRun(i.e)).length;
 
   // fitness / fatigue
-  const wl = (a.wellness || []).filter(w => w.id && w.ctl != null && w.atl != null).sort((x, y) => String(x.id).localeCompare(String(y.id)));
-  let series;
-  if (wl.length >= 7) series = wl.filter(w => w.id <= tk).slice(-56).map(w => ({ day: w.id, ctl: +w.ctl, atl: +w.atl }));
-  else series = loadSeries(acts, addDays(t, -90), t).slice(-56);
+  const loadAvailable = acts.some(r => r.icu_training_load != null) || a.wellness.some(w => w.ctl != null && w.atl != null);
+  const series = loadAvailable ? loadSeries(acts, a.wellness, addDays(t, -180), t).slice(-56) : [];
   const lastPt = series[series.length - 1] || { ctl: 0, atl: 0 };
   const ctl = lastPt.ctl, atl = lastPt.atl, form = ctl - atl;
 
@@ -540,53 +718,55 @@ function derive(a){
   const wAll = (a.wellness || []).filter(w => w.id).sort((x, y) => String(x.id).localeCompare(String(y.id)));
   const cut = ymd(addDays(t, -2)), baseFrom = ymd(addDays(t, -30));
   const recent = wAll.filter(w => w.id >= cut && w.id <= tk), base = wAll.filter(w => w.id < cut && w.id >= baseFrom);
-  const avg = (arr, k) => { const v = arr.map(x => +x[k]).filter(x => x > 0); return v.length >= 1 ? v.reduce((s, x) => s + x, 0) / v.length : null; };
-  const rhrNow = avg(recent, 'restingHR'), rhrBase = base.length >= 7 ? avg(base, 'restingHR') : null;
-  const hrvNow = avg(recent, 'hrv'), hrvBase = base.length >= 7 ? avg(base, 'hrv') : null;
+  const avg = (arr, k) => { const v = arr.map(x => +x[k]).filter(x => x > 0); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+  const rhrNow = avg(recent, 'restingHR'), rhrBase = avg(base, 'restingHR');
+  const hrvNow = avg(recent, 'hrv'), hrvBase = avg(base, 'hrv');
   const sore = recent.reduce((m, w) => Math.max(m, +w.soreness || 0, +w.injury || 0), 0);
 
   const lastRun = runs[0] || null;
   const lastRunDays = lastRun ? daysBetween(parseYmd(dayKey(lastRun.start_date_local)), t) : null;
-  const stravaStubs = acts.filter(x => x.source === 'STRAVA' && !x.distance && dayKey(x.start_date_local) >= ymd(addDays(t, -28))).length;
+  const recentActs = acts.filter(x => dayKey(x.start_date_local) >= ymd(addDays(t, -28)));
+  const stravaStubs = recentActs.filter(isStravaStub).length;
+  const garminStubs = recentActs.filter(isGarminStub).length;
 
   // flags
   const flags = [];
   const minBase = 3 * 1609.344;
   if (avg4 > minBase && last7 > avg4 * (1 + F.jump / 100)){
     const pct = Math.round((last7 / avg4 - 1) * 100);
-    flags.push({ lvl: pct >= 50 ? 'critical' : 'serious', title: `Mileage up ${pct}%`, detail: `${distL(last7)} in the last 7 days vs a ${distL(avg4)} weekly average over the 4 weeks before. Big jumps are a common injury trigger.` });
+    flags.push({ lvl: last7 >= avg4 * 1.5 ? 'critical' : 'serious', title: `Mileage up ${pct}%`, detail: `${distL(last7)} in the last 7 days vs a ${distL(avg4)} weekly average over the 4 weeks before.` });
   }
-  if (ctl > 5 && form < F.formFloor){
+  if (loadAvailable && form < F.formFloor){
     flags.push({ lvl: 'critical', title: `Deep fatigue (form ${Math.round(form)})`, detail: `Fatigue ${Math.round(atl)} is well above fitness ${Math.round(ctl)}. Consider an easier day or two.` });
-  } else if (ctl > 10 && atl / ctl > 1.5){
-    flags.push({ lvl: 'serious', title: 'Load spike', detail: `Last-week load is ${(atl / ctl).toFixed(1)}× her usual. Watch for fatigue.` });
+  } else if (ctl > 0 && atl / ctl > 1.5){
+    flags.push({ lvl: 'serious', title: 'Load spike', detail: `Fatigue is ${(atl / ctl).toFixed(1)}× fitness.` });
   }
   if (sore >= 3) flags.push({ lvl: 'serious', title: 'Logged soreness or injury', detail: 'Rated soreness or injury 3+ in Intervals.icu in the last 3 days.' });
   if (rhrNow && rhrBase && rhrNow - rhrBase >= F.rhr){
     const dlt = Math.round(rhrNow - rhrBase);
-    flags.push({ lvl: dlt >= F.rhr + 3 ? 'serious' : 'warning', title: `Resting HR +${dlt} bpm`, detail: `3-day average ${Math.round(rhrNow)} vs usual ${Math.round(rhrBase)}. Can mean illness, poor sleep or accumulated fatigue.` });
+    flags.push({ lvl: rhrNow - rhrBase >= 8 ? 'serious' : 'warning', title: `Resting HR +${dlt} bpm`, detail: `3-day average ${Math.round(rhrNow)} vs usual ${Math.round(rhrBase)}.` });
   }
-  if (hrvNow && hrvBase && hrvNow < hrvBase * (1 - F.hrv / 100)){
+  if (hrvNow && hrvBase && hrvNow <= hrvBase * (1 - F.hrv / 100)){
     flags.push({ lvl: 'warning', title: `HRV down ${Math.round((1 - hrvNow / hrvBase) * 100)}%`, detail: `3-day average ${Math.round(hrvNow)} ms vs usual ${Math.round(hrvBase)} ms.` });
   }
   if (missed >= F.missed) flags.push({ lvl: 'warning', title: `Missed ${missed} session${missed > 1 ? 's' : ''}`, detail: `${missed} of ${done + missed} planned workouts in the last 7 days weren’t completed.` });
   if (missed > 0 && (lastRunDays == null || lastRunDays >= 6)) flags.push({ lvl: 'warning', title: 'No runs synced in 6+ days', detail: 'Check that the watch is still connected to Intervals.icu.' });
   if (stravaStubs > 0) flags.push({ lvl: 'warning', title: 'Runs arriving via Strava', detail: `${stravaStubs} recent activit${stravaStubs > 1 ? 'ies' : 'y'} came through Strava, which doesn’t let apps read the details. Ask them to connect their watch directly in Intervals.icu.` });
+  if (garminStubs > 0) flags.push({ lvl: 'warning', title: 'Garmin details unavailable', detail: 'Intervals.icu returned limited records for recent Garmin activities. Check the full activity in Intervals.icu.' });
   flags.sort((x, y) => LV[y.lvl].rank - LV[x.lvl].rank);
-  // swap the pronoun in the load-spike message to the athlete's first name
-  flags.forEach(f => { f.detail = f.detail.replace(' her usual', ' ' + first(a.name) + '’s usual'); });
-
-  return { acts, runs, evInfo, actToEvent, last7, avg4, weeks, thisWeek, plannedWeek, done, missed, ctl, atl, form, series, rhrNow, rhrBase, hrvNow, hrvBase, sore, flags, lastRun, plannedDistOf };
+  return { acts, runs, evInfo, actToEvent, last7, avg4, weeks, thisWeek, plannedWeek, done, missed, runsDone, runsMissed, usualPace, ctl, form, series, rhrNow, rhrBase, flags, plannedDistOf };
 }
 function prepare(){
   if (!S.data) return;
   S.data.athletes.sort((x, y) => String(x.name).localeCompare(String(y.name)));
   S.data.athletes.forEach((a, i) => { a.ci = i; a.d = derive(a); });
+  const ids = new Set(visible().map(a => a.id));
+  if (S.plan) S.plan.ath = S.plan.ath.filter(id => ids.has(id));
 }
 const visible = () => (S.data ? S.data.athletes : []).filter(a => !S.settings.hidden.includes(a.id));
 const byId = id => (S.data ? S.data.athletes : []).find(a => String(a.id) === String(id));
-const topLevel = a => a.d && a.d.flags.length ? a.d.flags[0].lvl : null;
 function formInfo(d){
+  if (!d.series.length) return { lvl: 'neutral', label: 'No load data' };
   if (d.ctl < 3) return { lvl: 'neutral', label: 'Building base' };
   if (d.form < S.settings.formFloor) return { lvl: 'critical', label: 'Overreaching' };
   if (d.form < -10) return { lvl: 'good', label: 'Productive' };
@@ -623,9 +803,16 @@ function demoWorkout(k, mi){
 }
 function loadDemo(){
   const r = rng(20261116), t = today0(), start = addDays(mondayOf(t), -7 * 12), end = addDays(mondayOf(t), 13);
-  let evId = 5000, actId = 1;
+  if (S.demoDay === ymd(t)){
+    S.data = S.demoData;
+    S.error = null;
+    prepare();
+    render();
+    return;
+  }
+  let evId = 5000;
   const athletes = DEMO.map((p, idx) => {
-    const activities = [], events = [], wellness = [], messages = {};
+    const activities = [], events = [], wellness = [], messages = new Map();
     for (let d = new Date(start); d <= end; d = addDays(d, 1)){
       const dow = (d.getDay() + 6) % 7, k = ymd(d), diff = daysBetween(t, d), wk = Math.floor(daysBetween(start, d) / 7);
       for (const w of p.week){
@@ -639,12 +826,12 @@ function loadDemo(){
         if (diff < -7 && r() < 0.05) continue;                           // the odd older miss
         const K = KIND[w.k];
         let mil = mi * (0.97 + r() * 0.08), lf = 1;
-        if (p.scenario === 'spike' && diff >= -6) mil *= 1.22;
+        if (p.scenario === 'spike' && diff >= -6) mil *= 1.38;
         if (p.scenario === 'fatigue' && diff >= -9){ mil *= 1.15; lf = 1.75; }
         const spm = p.easy * 60 * K.pace * (0.98 + r() * 0.05) * (lf > 1 ? 0.97 : 1);
         const hour = r() < 0.75 ? 5 + Math.floor(r() * 3) : 17, minute = Math.floor(r() * 60);
         activities.push({
-          id: 'd' + (actId++), start_date_local: `${k}T${pad(hour)}:${pad(minute)}:00`, type: 'Run', name: wo.name,
+          id: 'demo-' + p.id + '-' + k, start_date_local: `${k}T${pad(hour)}:${pad(minute)}:00`, type: 'Run', name: wo.name,
           distance: mil * 1609.344, moving_time: Math.round(mil * spm), average_heartrate: Math.round(p.hr + K.hr + (r() * 6 - 3) + (lf > 1 ? 5 : 0)),
           icu_training_load: Math.round(mil * K.load * lf), paired_event_id: e.id, device_name: p.device, source: p.source,
           icu_rpe: clamp(Math.round(K.rpe + r() * 1.5 + (lf > 1 ? 1 : 0)), 1, 10), total_elevation_gain: Math.round(mil * (w.k === 'hills' ? 120 : 30) * (0.7 + r() * 0.6))
@@ -657,7 +844,7 @@ function loadDemo(){
     }
     if (p.scenario === 'spike'){                                          // an extra, unplanned run
       const k = ymd(addDays(t, -3));
-      activities.push({ id: 'd' + (actId++), start_date_local: k + 'T17:40:00', type: 'Run', name: 'Run club', distance: 4.2 * 1609.344, moving_time: Math.round(4.2 * 9.1 * 60), average_heartrate: 156, icu_training_load: 41, device_name: p.device, source: p.source, icu_rpe: 5, total_elevation_gain: 70 });
+      activities.push({ id: 'demo-' + p.id + '-' + k + '-club', start_date_local: k + 'T17:40:00', type: 'Run', name: 'Run club', distance: 4.2 * 1609.344, moving_time: Math.round(4.2 * 9.1 * 60), average_heartrate: 156, icu_training_load: 41, device_name: p.device, source: p.source, icu_rpe: 5, total_elevation_gain: 70 });
     }
     // wellness + fitness/fatigue
     const loads = {}; activities.forEach(a => { const k = dayKey(a.start_date_local); loads[k] = (loads[k] || 0) + a.icu_training_load; });
@@ -667,7 +854,11 @@ function loadDemo(){
       const k = ymd(d), L = loads[k] || 0, ago = daysBetween(d, t);
       ctl += (L - ctl) / 42; atl += (L - atl) / 7;
       const rec = { id: k, ctl: Math.round(ctl * 10) / 10, atl: Math.round(atl * 10) / 10, restingHR: p.rhr + Math.round(r() * 4 - 2), hrv: Math.round(p.hrv * (0.9 + r() * 0.2)) };
-      if (p.scenario === 'fatigue' && ago <= 2){ rec.restingHR += 7; rec.hrv = Math.round(rec.hrv * 0.76); }
+      if (p.scenario === 'fatigue' && ago <= 2){
+        rec.atl = Math.max(rec.atl, rec.ctl + 36 + (2 - ago) * 2);
+        rec.restingHR += 9;
+        rec.hrv = Math.round(rec.hrv * 0.76);
+      }
       if (p.scenario === 'missed' && ago === 2) rec.soreness = 3;
       wellness.push(rec);
     }
@@ -678,11 +869,11 @@ function loadDemo(){
       missed: 'Sorry for skipping the last two — my calf was tight. Feeling a bit better now.',
       fatigue: 'Legs were heavy for the last few miles. Sleep has been rough this week.'
     }[p.scenario];
-    if (latest && note) messages[latest.id] = [{ id: 1, name: p.name, content: note, created: new Date(Date.now() - 3 * 3600e3).toISOString(), mine: false }];
-    return { id: p.id, name: p.name, device: p.device, activities, events, wellness, messages, err: null };
+    if (latest && note) messages.set(latest.id, [{ id: 1, name: p.name, content: note, created: new Date(latest.start_date_local).toISOString(), mine: false }]);
+    return { id: p.id, name: p.name, device: p.device, activities, events, wellness, messages, errors: {} };
   });
-  S.data = { me: { id: 'i90000', name: 'Coach' }, athletes };
-  S.reviewed.demo = new Set();
+  S.data = S.demoData = { me: { id: 'i90000', name: 'Coach' }, athletes };
+  S.demoDay = ymd(t);
   // pretend she already reviewed everything older than yesterday for two runners
   for (const a of athletes) if (a.name === 'Priya Raman' || a.name === 'Lena Brooks')
     for (const x of a.activities) if (daysBetween(parseYmd(dayKey(x.start_date_local)), t) > 1) S.reviewed.demo.add(x.id);
@@ -692,11 +883,12 @@ function loadDemo(){
 
 /* ---------- review queue ---------- */
 const REVIEW_DAYS = 4;
-function reviewQueue(includeReviewed = false){
-  const from = ymd(addDays(today0(), -(REVIEW_DAYS - 1))), out = [];
+function reviewQueue(){
+  const t = today0(), from = ymd(addDays(t, -(REVIEW_DAYS - 1))), to = ymd(t), out = [];
   for (const a of visible()) for (const r of a.d.acts){
-    if (dayKey(r.start_date_local) < from) continue;
-    if (!includeReviewed && reviewedSet().has(r.id)) continue;
+    const day = dayKey(r.start_date_local);
+    if (day < from || day > to || (!isRun(r) && !isStub(r))) continue;
+    if (reviewedSet().has(r.id)) continue;
     out.push({ a, r });
   }
   return out.sort((x, y) => String(y.r.start_date_local).localeCompare(String(x.r.start_date_local)));
@@ -717,7 +909,7 @@ function weeklyChart(a){
     const v = vals[i], h = v > 0 ? Math.max(2, ih * v / max) : 0, x = L + band * i + (band - bw) / 2, y = T + ih - h;
     if (h > 0) bars += `<path d="${topRounded(x, y, bw, h, 4)}" fill="${w.partial ? 'var(--seq-light)' : 'var(--s1)'}"/>`;
     const lab = shortDate(w.start);
-    if (i % 3 === 0 || i === weeks.length - 1) labs += `<text x="${x + bw / 2}" y="${H - 8}" class="ax" text-anchor="middle">${i === weeks.length - 1 ? 'This wk' : esc(lab)}</text>`;
+    if (i % 3 === 0 || w.partial) labs += `<text x="${x + bw / 2}" y="${H - 8}" class="ax" text-anchor="middle">${w.partial ? 'So far' : esc(lab)}</text>`;
     if (i >= weeks.length - 2) labs += `<text x="${x + bw / 2}" y="${y - 6}" class="lab" text-anchor="middle">${v.toFixed(1)}</text>`;
     hits += `<rect x="${L + band * i}" y="${T - 10}" width="${band}" height="${ih + 10}" fill="transparent" data-tip="${esc('Week of ' + lab + ': ' + v.toFixed(1) + ' ' + U().label + (w.partial ? ' so far' : ''))}"/>`;
   });
@@ -741,7 +933,7 @@ function loadChart(a){
   const xl = [0, Math.floor((n - 1) / 2), n - 1].map(i => `<text x="${X(i)}" y="${H - 8}" class="ax" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${esc(shortDate(s[i].day))}</text>`).join('');
   const xh = 'xh-' + safeId(a.id), step = iw / (n - 1);
   const hits = s.map((p, i) => `<rect x="${X(i) - step / 2}" y="${T}" width="${step}" height="${ih}" fill="transparent" data-xh="${xh}" data-x="${X(i).toFixed(1)}" data-tip="${esc(shortDate(p.day) + ' · Fitness ' + Math.round(p.ctl) + ' · Fatigue ' + Math.round(p.atl) + ' · Form ' + Math.round(p.ctl - p.atl))}"/>`).join('');
-  const rows = s.slice(-14).reverse().map(p => `<tr><td>${esc(shortDate(p.day))}</td><td class="n">${Math.round(p.ctl)}</td><td class="n">${Math.round(p.atl)}</td><td class="n">${Math.round(p.ctl - p.atl)}</td></tr>`).join('');
+  const rows = s.slice().reverse().map(p => `<tr><td>${esc(shortDate(p.day))}</td><td class="n">${Math.round(p.ctl)}</td><td class="n">${Math.round(p.atl)}</td><td class="n">${Math.round(p.ctl - p.atl)}</td></tr>`).join('');
   return `<div class="legend"><span><i style="background:var(--s1)"></i>Fitness (6-week load)</span><span><i style="background:var(--s2)"></i>Fatigue (1-week load)</span></div>
     <svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Fitness and fatigue, last 8 weeks">${g}
       <line id="${xh}" class="xh" x1="0" x2="0" y1="${T}" y2="${T + ih}" style="display:none"/>
@@ -750,7 +942,7 @@ function loadChart(a){
       <circle cx="${ex}" cy="${Y(last.ctl)}" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>
       <circle cx="${ex}" cy="${Y(last.atl)}" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/>
       ${labs}${xl}${hits}</svg>
-    <details class="tbl"><summary>Show as table (last 14 days)</summary><table><tr><th>Day</th><th class="n">Fitness</th><th class="n">Fatigue</th><th class="n">Form</th></tr>${rows}</table></details>`;
+    <details class="tbl"><summary>Show as table</summary><table><tr><th>Day</th><th class="n">Fitness</th><th class="n">Fatigue</th><th class="n">Form</th></tr>${rows}</table></details>`;
 }
 
 /* ---------- shared pieces ---------- */
@@ -759,7 +951,7 @@ function headerHtml(){
   return `<div class="brand"><span class="logo">${ic('run', 19)}</span>Coach Desk</div>
     ${isDemo() ? '<span class="pill" title="Sample runners. Switch to live data in Settings.">Demo data</span>' : ''}
     <div class="spacer"></div><div class="sync">${sync}</div>
-    <button class="iconbtn ${S.loading ? 'spin' : ''}" data-act="refresh" aria-label="Refresh data">${ic('refresh', 18)}</button>`;
+    <button class="iconbtn ${S.loading ? 'spin' : ''}" data-act="refresh" aria-label="Refresh data" ${S.loading || S.busy ? 'disabled' : ''}>${ic('refresh', 18)}</button>`;
 }
 function navHtml(){
   const q = S.data ? reviewQueue().length : 0;
@@ -768,68 +960,92 @@ function navHtml(){
   return items.map(([v, i, l]) => `<button data-act="nav" data-view="${v}" ${cur === v ? 'aria-current="page"' : ''}>${ic(i, 19)}<span>${l}</span>${v === 'review' && q ? `<span class="badge" aria-label="${q} to review">${q}</span>` : ''}</button>`).join('');
 }
 function runStats(r){
-  const s = [[distL(r.distance, 2), 'Distance'], [dur(r.moving_time), 'Time'], [pace(r.distance, r.moving_time), 'Pace'], [r.average_heartrate ? Math.round(r.average_heartrate) + ' bpm' : '—', 'Avg HR'], [r.icu_training_load != null ? Math.round(r.icu_training_load) : '—', 'Load'], [r.icu_rpe ? r.icu_rpe + '/10' : '—', 'Effort (RPE)']];
+  const s = [[distL(r.distance, 2), 'Distance'], [dur(r.moving_time || r.elapsed_time), 'Time'], [pace(r.distance, r.moving_time || r.elapsed_time), 'Pace'], [r.average_heartrate ? Math.round(r.average_heartrate) + ' bpm' : '—', 'Avg HR'], [r.icu_training_load != null ? Math.round(r.icu_training_load) : '—', 'Load'], [r.icu_rpe ? r.icu_rpe + '/10' : '—', 'Effort (RPE)']];
   return `<div class="stats">${s.map(([v, k]) => `<div class="stat"><div class="v">${esc(v)}</div><div class="k">${k}</div></div>`).join('')}</div>`;
 }
 function plannedLine(a, r){
   const e = a.d.actToEvent.get(r.id);
+  if (a.errors.events) return '<p class="small muted">Couldn’t check for a planned workout.</p>';
   if (!e) return `<div class="plan-line">${ic('info', 15)}<span>Unplanned ${isRun(r) ? 'run' : esc((r.type || 'activity').toLowerCase())}</span></div>`;
   let cmp = '';
   const pd = a.d.plannedDistOf(e);
   if (pd > 0 && r.distance){
-    const pct = Math.round((r.distance / pd - 1) * 100);
-    cmp = Math.abs(pct) <= 10 ? ' — on target' : pct > 0 ? ` — ${pct}% longer than planned` : ` — ${-pct}% shorter than planned`;
+    const pct = Math.round(Math.abs(r.distance / pd - 1) * 100);
+    cmp = r.distance >= pd * 0.9 && r.distance <= pd * 1.1 ? ' · On target' : ` · ${pct}% ${r.distance > pd ? 'longer' : 'shorter'} than planned`;
   }
-  return `<div class="plan-line"><span class="ico-c" style="--c:var(--good)">${ic('check', 15)}</span><span>Planned: <b>${esc(e.name || 'Workout')}</b>${pd ? ' · ' + distL(pd) : ''}${cmp}</span></div>
-    ${e.description ? `<details class="wo"><summary>Workout steps</summary><pre>${esc(e.description)}</pre></details>` : ''}`;
+  const steps = e.description || workoutStepsText(e.workout_doc?.steps);
+  return `<div class="plan-line"><span class="ico-c" style="--c:var(--good)">${ic('check', 15)}</span><span>Matched <b>${esc(e.name || 'Workout')}</b>${pd ? ' · ' + distL(pd) : ''}${cmp}</span></div>
+    ${steps ? `<details class="wo"><summary>Workout steps</summary><pre>${esc(steps)}</pre></details>` : ''}`;
 }
-function threadHtml(a, r){
-  const m = a.messages[r.id];
+function workoutStepsText(steps = [], indent = ''){
+  if (!Array.isArray(steps)) return '';
+  return steps.map(step => {
+    if (Array.isArray(step.steps)) return indent + (step.text || step.reps + '×') + '\n' + workoutStepsText(step.steps, indent + '  ');
+    return indent + '- ' + [step.text, step.distance ? distL(step.distance) : dur(step.duration), step.pace?.value || step.hr?.value].filter(Boolean).join(' · ');
+  }).join('\n');
+}
+function threadHtml(a, actId){
+  const m = a.messages.get(actId);
   if (m === undefined) return isDemo() ? '' : '<div class="muted small">Loading comments…</div>';
-  if (m === null) return '<div class="muted small">Couldn’t load comments.</div>';
+  if (!Array.isArray(m)) return `<div class="small">Couldn’t load comments. ${esc(m.error)}</div>`;
   return m.map(x => `<div class="msg ${x.mine ? 'mine' : ''}"><div class="msg-h"><b>${esc(x.mine ? 'You' : x.name)}</b> · ${esc(relTime(x.created))}</div>${esc(x.content)}</div>`).join('');
 }
 const QUICK = ['Great work!', 'Nice, controlled pacing.', 'Keep the easy days easy.', 'Love the consistency.', 'How did your legs feel?', 'Take tomorrow easy.'];
+const activityName = r => r.name || r.type || (isStravaStub(r) ? 'Strava activity' : isGarminStub(r) ? 'Garmin activity' : 'Activity');
 function runCard(a, r, inQueue){
   const id = safeId(r.id), when = dayLabel(dayKey(r.start_date_local)) + (timeLabel(r.start_date_local) ? ' · ' + timeLabel(r.start_date_local) : '');
-  const stub = r.source === 'STRAVA' && !r.distance;
+  const stub = isStub(r);
+  const showMark = inQueue || (!reviewedSet().has(r.id) && (isRun(r) || stub));
+  const mark = showMark ? `<button class="btn ghost sm" data-act="mark" data-aid="${esc(r.id)}">Mark reviewed</button>` : '';
   return `<article class="run" id="run-${id}">
-    <div class="run-h">${avatar(a)}<div style="flex:1;min-width:0"><div class="nm">${esc(first(a.name))} — ${esc(r.name || r.type || 'Activity')}</div><div class="when">${esc(when)}</div></div></div>
-    ${stub ? `<div class="banner" style="margin:10px 0 0">${ic('info')}<div>This one came through Strava, so the details can’t be read here. Open it in Intervals.icu, or ask ${esc(first(a.name))} to connect the watch directly.</div></div>` : runStats(r)}
+    <div class="run-h">${avatar(a)}<div style="flex:1;min-width:0"><div class="nm">${esc(first(a.name))} — ${esc(activityName(r))}</div><div class="when">${esc(when)}</div></div></div>
+    ${stub ? `<div class="banner" style="margin:10px 0 0">${ic('info')}<div>${isStravaStub(r)
+      ? `This activity came through Strava. Open it in Intervals.icu and ask ${esc(first(a.name))} to connect the watch directly.`
+      : 'Intervals.icu returned limited details for this Garmin activity. Open it in Intervals.icu.'}</div></div>
+      <div class="actions">${mark}</div></article>` : `${runStats(r)}
     ${plannedLine(a, r)}
-    <div class="thread" id="thread-${id}">${threadHtml(a, r)}</div>
+    <div class="thread" id="thread-${id}">${threadHtml(a, r.id)}</div>
     <div class="reply">
       <div class="qc">${QUICK.map(q => `<button data-act="chip" data-aid="${esc(r.id)}" data-text="${esc(q)}">${esc(q)}</button>`).join('')}</div>
       <label class="sr" for="reply-${id}">Comment for ${esc(first(a.name))}</label>
-      <textarea id="reply-${id}" placeholder="Comment for ${esc(first(a.name))}…"></textarea>
+      <textarea id="reply-${id}" data-reply="${esc(r.id)}" placeholder="Comment for ${esc(first(a.name))}…">${esc(S.commentDrafts.get(r.id) || '')}</textarea>
       <div class="actions">
-        ${inQueue ? `<button class="btn ghost sm" data-act="mark" data-aid="${esc(r.id)}">Mark reviewed</button>` : ''}
-        <button class="btn primary sm" data-act="send" data-ath="${esc(a.id)}" data-aid="${esc(r.id)}" ${S.sending ? 'disabled' : ''}>${ic('send', 15)} Send comment</button>
+        ${mark}
+        <button class="btn primary sm" data-act="send" data-ath="${esc(a.id)}" data-aid="${esc(r.id)}" ${S.busy || S.loading ? 'disabled' : ''}>${ic('send', 15)} Send comment</button>
       </div>
     </div>
-  </article>`;
+  </article>`}`;
 }
 
 /* ---------- views ---------- */
+function runnerErrors(a){
+  const problems = new Map();
+  for (const [key, message] of Object.entries(a.errors)){
+    if (!problems.has(message)) problems.set(message, []);
+    problems.get(message).push(RESOURCE_LABELS[key]);
+  }
+  return [...problems].map(([message, labels]) => `<span class="banner">${ic('alert', 16)}<span><b>${labels.join(', ')} unavailable.</b> ${esc(message)}</span></span>`).join('');
+}
 function athleteCard(a){
   const d = a.d, tk = ymd(today0());
   const todays = d.evInfo.filter(i => i.day === tk);
-  const extra = d.acts.filter(r => dayKey(r.start_date_local) === tk && !d.actToEvent.has(r.id));
-  let today = todays.map(i => `<div class="line">${stIcon(i.state)}<span><b>${esc(i.e.name || 'Workout')}</b>${i.state === 'done' ? ` · ${distL(i.act.distance)} @ ${pace(i.act.distance, i.act.moving_time)}` : ' <span class="muted">· not done yet</span>'}</span></div>`).join('');
-  today += extra.map(r => `<div class="line">${stIcon('done')}<span>Unplanned · ${distL(r.distance)}</span></div>`).join('');
-  if (!today) today = '<span class="muted">Rest day — nothing planned</span>';
+  const extra = d.runs.filter(r => dayKey(r.start_date_local) === tk && !d.actToEvent.has(r.id));
+  let today = todays.map(i => `<span class="line">${stIcon(i.state, 15, false)}<span><b>${esc(i.e.name || 'Workout')}</b>${i.state === 'done'
+    ? ` · Done · ${distL(i.act.distance)} at ${pace(i.act.distance, i.act.moving_time)}`
+    : ` <span class="muted">· ${a.errors.activities ? 'Status unavailable' : 'Still to do'}</span>`}</span></span>`).join('');
+  today += extra.map(r => `<span class="line">${stIcon('done')}<span>${a.errors.events ? 'Run' : 'Unplanned run'} · ${distL(r.distance)}</span></span>`).join('');
+  if (!today) today = `<span class="muted">${a.errors.events ? 'Calendar unavailable' : 'Rest day · nothing planned'}</span>`;
   const pw = d.plannedWeek, pct = pw > 0 ? clamp(d.thisWeek / pw * 100, 0, 100) : 0;
-  const comp = d.done + d.missed ? `${d.done}/${d.done + d.missed}` : '—';
-  const fi = formInfo(d);
-  const fl = d.flags.slice(0, 2).map(f => chip(f.lvl, f.title)).join('') + (d.flags.length > 2 ? chip('neutral', '+' + (d.flags.length - 2) + ' more') : '');
-  return `<button class="card acard" data-act="athlete" data-id="${esc(a.id)}">
-    <div class="ahead">${avatar(a)}<div style="flex:1;min-width:0"><div class="nm">${esc(a.name)}</div><div class="dv">${esc(a.device || 'No watch data yet')}</div></div>${ic('next', 16)}</div>
-    ${a.err ? `<div class="banner" style="margin:10px 0 0">${ic('alert')}<div>${esc(a.err)}</div></div>` : ''}
-    <div class="today"><div class="lbl">Today</div>${today}</div>
-    <div class="kv"><span>This week</span><b>${dist(d.thisWeek)} / ${pw ? dist(pw) : '—'} ${U().label}</b></div>
-    <div class="bar" role="img" aria-label="${Math.round(pct)}% of planned weekly distance"><i style="width:${pct}%"></i></div>
-    <div class="kv"><span>Planned runs done (7 days)</span><b>${comp}</b></div>
-    <div class="chips" style="margin-top:10px">${fi.lvl === 'critical' ? '' : chip(fi.lvl, fi.label)}${fl}</div>
+  const comp = d.runsDone + d.runsMissed ? `${d.runsDone}/${d.runsDone + d.runsMissed}` : '—';
+  const complete = !a.errors.activities && !a.errors.events;
+  return `<button class="card acard" data-act="athlete" data-id="${esc(a.id)}" aria-label="Open ${esc(a.name)}">
+    <span class="ahead">${avatar(a)}<span style="flex:1;min-width:0"><span class="nm">${esc(a.name)}</span><br><span class="dv">${esc(a.device || 'No watch data yet')}</span></span>${ic('next', 16)}</span>
+    ${runnerErrors(a)}
+    <span class="today" style="display:block"><span class="lbl" style="display:block">Today</span>${today}</span>
+    <span class="kv"><span>This week</span><b>${a.errors.activities ? '—' : dist(d.thisWeek)} / ${pw ? dist(pw) : '—'} ${U().label}</b></span>
+    ${complete ? `<span class="bar" style="display:block" role="img" aria-label="${Math.round(pct)}% of planned weekly distance"><i style="width:${pct}%"></i></span>` : ''}
+    <span class="kv"><span>Planned runs done (7 days)</span><b>${comp}</b></span>
+    ${d.flags.length ? `<span class="chips" style="margin-top:10px">${d.flags.map(f => chip(f.lvl, f.title)).join('')}</span>` : ''}
   </button>`;
 }
 function renderToday(){
@@ -837,7 +1053,11 @@ function renderToday(){
   if (!list.length) return emptyAthletes();
   const tk = ymd(today0());
   let pT = 0, dT = 0, done = 0, tot = 0;
-  for (const a of list){ for (const i of a.d.evInfo) if (i.day === tk){ pT++; if (i.state === 'done') dT++; } done += a.d.done; tot += a.d.done + a.d.missed; }
+  for (const a of list){
+    if (a.errors.activities || a.errors.events) continue;
+    for (const i of a.d.evInfo) if (i.day === tk){ pT++; if (i.state === 'done') dT++; }
+    done += a.d.done; tot += a.d.done + a.d.missed;
+  }
   const q = reviewQueue().length, flagged = list.filter(a => a.d.flags.length).length;
   const all = []; list.forEach(a => a.d.flags.forEach(f => all.push({ a, f })));
   all.sort((x, y) => LV[y.f.lvl].rank - LV[x.f.lvl].rank);
@@ -849,26 +1069,28 @@ function renderToday(){
     <div class="tile"><div class="k">Runners flagged</div><div class="v">${flagged}<small> / ${list.length}</small></div><div class="s">Load, recovery or missed runs</div></div>
     <div class="tile"><div class="k">Plan completion</div><div class="v">${tot ? Math.round(done / tot * 100) + '%' : '—'}</div><div class="s">${done} of ${tot} planned, last 7 days</div></div>
   </div>
-  ${all.length ? `<div class="section"><div class="section-h"><h2>Needs attention</h2></div><div class="card">${all.slice(0, 6).map(({ a, f }) => `<button class="flagrow" data-act="athlete" data-id="${esc(a.id)}"><span class="ico-c" style="--c:${LV[f.lvl].c}">${ic(LV[f.lvl].icon, 18)}</span>${avatar(a, 'sm')}<span style="flex:1;min-width:0"><span class="t">${esc(first(a.name))}: ${esc(f.title)}</span><br><span class="d">${esc(f.detail)}</span></span></button>`).join('')}</div></div>` : ''}
+  ${all.length ? `<div class="section"><div class="section-h"><h2>Needs attention</h2></div><div class="card">${all.map(({ a, f }) => `<button class="flagrow" data-act="athlete" data-id="${esc(a.id)}"><span class="ico-c" style="--c:${LV[f.lvl].c}">${ic(LV[f.lvl].icon, 18)}</span>${avatar(a, 'sm')}<span style="flex:1;min-width:0"><span class="t">${esc(first(a.name))} · ${esc(f.title)}</span><br><span class="d"><b>${f.lvl[0].toUpperCase() + f.lvl.slice(1)}</b> · ${esc(f.detail)}</span></span></button>`).join('')}</div></div>` : ''}
   <div class="section"><div class="section-h"><h2>Runners</h2></div><div class="grid">${list.map(athleteCard).join('')}</div></div>`;
 }
 function emptyAthletes(){
   if (S.loading) return '<div class="card empty">Loading your runners…</div>';
-  return `<div class="card empty"><h2>No runners yet</h2><p>Once your runners join your coaching group in Intervals.icu, they’ll show up here. You can also add them by athlete ID in Settings.</p><button class="btn" data-act="nav" data-view="settings">${ic('gear')} Open Settings</button></div>`;
+  return `<div class="card empty"><h2>No runners to show</h2><p>Runners appear after they accept your coaching relationship in Intervals.icu. Manage visibility and athlete IDs in Settings.</p><button class="btn" data-act="nav" data-view="settings">${ic('gear')} Open Settings</button></div>`;
 }
 function weekStrip(a){
   const mon = addDays(mondayOf(today0()), 7 * S.weekOffset), tk = ymd(today0());
   let pl = 0, dn = 0, cells = '';
   for (let i = 0; i < 7; i++){
     const d = addDays(mon, i), k = ymd(d);
-    const evs = a.d.evInfo.filter(x => x.day === k), extra = a.d.acts.filter(r => dayKey(r.start_date_local) === k && !a.d.actToEvent.has(r.id));
-    evs.forEach(x => { pl += a.d.plannedDistOf(x.e); }); a.d.acts.filter(r => dayKey(r.start_date_local) === k && isRun(r)).forEach(r => { dn += +r.distance || 0; });
-    let its = evs.map(x => `<div class="it">${stIcon(x.state, 13)}<span>${esc(x.e.name || 'Workout')}${x.act ? ' · ' + distL(x.act.distance) : ''}</span></div>`).join('');
-    its += extra.map(r => `<div class="it">${stIcon('done', 13)}<span>${esc(r.name || 'Run')} · ${distL(r.distance)} <span class="muted">(unplanned)</span></span></div>`).join('');
-    cells += `<div class="day ${k === tk ? 'is-today' : ''}"><div class="dh">${DOW[i]} ${d.getDate()}</div><div class="its">${its || '<span class="muted">Rest</span>'}</div></div>`;
+    const evs = a.d.evInfo.filter(x => x.day === k), dayRuns = a.d.runs.filter(r => dayKey(r.start_date_local) === k);
+    const extra = dayRuns.filter(r => !a.d.actToEvent.has(r.id));
+    evs.filter(x => isRun(x.e)).forEach(x => { pl += a.d.plannedDistOf(x.e); });
+    dayRuns.forEach(r => { dn += +r.distance || 0; });
+    let its = evs.map(x => `<div class="it">${stIcon(x.state, 13, false)}<span>${esc(x.e.name || 'Workout')} <span class="muted">· ${ST[x.state].label}</span>${x.act ? ' · ' + distL(x.act.distance) : ''}</span></div>`).join('');
+    its += extra.map(r => `<div class="it">${stIcon('done', 13)}<span>${esc(r.name || 'Run')} · ${distL(r.distance)} ${a.errors.events ? '' : '<span class="muted">(unplanned)</span>'}</span></div>`).join('');
+    cells += `<div class="day ${k === tk ? 'is-today' : ''}"><div class="dh">${DOW[i]} ${d.getDate()}</div><div class="its">${its || `<span class="muted">${a.errors.events ? 'Unavailable' : 'Rest'}</span>`}</div></div>`;
   }
-  return `<div class="section-h wk-h"><div><h2 style="margin:0">Week of ${esc(shortDate(ymd(mon)))}</h2><span class="small muted">Planned ${dist(pl)} · Done ${dist(dn)} ${U().label}</span></div>
-      <div class="chips" style="align-items:center;flex-wrap:nowrap"><button class="xbtn" data-act="week" data-d="-1" aria-label="Previous week">${ic('back')}</button><button class="xbtn" data-act="week" data-d="1" aria-label="Next week">${ic('next')}</button></div></div>
+  return `<div class="section-h wk-h"><div><h2 style="margin:0">Week of ${esc(shortDate(ymd(mon)))}</h2><span class="small muted">Planned ${a.errors.events ? '—' : dist(pl)} · Done ${a.errors.activities ? '—' : dist(dn)} ${U().label}</span></div>
+      <div class="chips" style="align-items:center;flex-wrap:nowrap"><button class="xbtn" data-act="week" data-d="-1" aria-label="Previous week" ${S.weekOffset <= -11 ? 'disabled' : ''}>${ic('back')}</button><button class="xbtn" data-act="week" data-d="1" aria-label="Next week" ${S.weekOffset >= (isDemo() ? 1 : 5) ? 'disabled' : ''}>${ic('next')}</button></div></div>
     <div class="week">${cells}</div>`;
 }
 function renderAthlete(){
@@ -879,42 +1101,50 @@ function renderAthlete(){
   return `<button class="btn ghost sm" data-act="nav" data-view="today" style="padding-left:0">${ic('back')} All runners</button>
   <div class="athhead">${avatar(a, 'lg')}<div class="grow"><h1 style="margin:0">${esc(a.name)}</h1><div class="small muted">${ic('watch', 14)} ${esc(a.device || 'No watch data yet')}</div></div>
     <button class="btn primary" data-act="plan-for" data-id="${esc(a.id)}">${ic('plus')} Plan workout</button></div>
-  ${d.flags.length ? `<div class="card" style="margin-bottom:12px">${d.flags.map(f => `<div class="flagrow" style="cursor:default"><span class="ico-c" style="--c:${LV[f.lvl].c}">${ic(LV[f.lvl].icon, 18)}</span><span><span class="t">${esc(f.title)}</span><br><span class="d">${esc(f.detail)}</span></span></div>`).join('')}</div>` : ''}
+  ${runnerErrors(a)}
+  ${d.flags.length ? `<div class="card" style="margin-bottom:12px">${d.flags.map(f => `<div class="flagrow" style="cursor:default"><span class="ico-c" style="--c:${LV[f.lvl].c}">${ic(LV[f.lvl].icon, 18)}</span><span><span class="t">${esc(f.title)}</span><br><span class="d"><b>${f.lvl[0].toUpperCase() + f.lvl.slice(1)}</b> · ${esc(f.detail)}</span></span></div>`).join('')}</div>` : ''}
   <div class="tiles">
-    <div class="tile"><div class="k">Last 7 days</div><div class="v">${dist(d.last7)}<small> ${U().label}</small></div><div class="s">4-week avg ${dist(d.avg4)} ${U().label}/wk</div></div>
-    <div class="tile"><div class="k">Planned runs done</div><div class="v">${d.done}<small> / ${d.done + d.missed}</small></div><div class="s">Last 7 days</div></div>
-    <div class="tile"><div class="k">Form (fitness − fatigue)</div><div class="v">${Math.round(d.form)}</div><div class="s">${chip(fi.lvl, fi.label)}</div></div>
+    <div class="tile"><div class="k">Last 7 days</div><div class="v">${a.errors.activities ? '—' : dist(d.last7)}<small> ${U().label}</small></div><div class="s">${a.errors.activities ? 'Runs unavailable' : `4-week avg ${dist(d.avg4)} ${U().label}/wk`}</div></div>
+    <div class="tile"><div class="k">Planned runs done</div><div class="v">${a.errors.activities || a.errors.events ? '—' : `${d.runsDone}<small> / ${d.runsDone + d.runsMissed}</small>`}</div><div class="s">Last 7 days</div></div>
+    <div class="tile"><div class="k">Form (fitness − fatigue)</div><div class="v">${d.series.length ? Math.round(d.form) : '—'}</div><div class="s">${chip(fi.lvl, fi.label)}</div></div>
     <div class="tile"><div class="k">Resting HR (3-day)</div><div class="v">${rhr}</div><div class="s">${d.rhrBase ? 'Usual ' + Math.round(d.rhrBase) + ' bpm' : 'No wellness data'}</div></div>
   </div>
   <div class="section card">${weekStrip(a)}</div>
   <div class="section two">
-    <div class="card"><h2>Weekly ${U().label === 'mi' ? 'mileage' : 'distance'}</h2>${weeklyChart(a)}</div>
+    <div class="card"><h2>Weekly ${U().label === 'mi' ? 'mileage' : 'distance'}</h2>${a.errors.activities ? '<p class="small muted">Activities unavailable.</p>' : weeklyChart(a)}</div>
     <div class="card"><h2>Fitness &amp; fatigue</h2>${loadChart(a)}</div>
   </div>
   <div class="section"><div class="section-h"><h2>Recent activities</h2><span class="small muted">Tap one to comment</span></div>
   <div class="card">${recent.length ? recent.map(r => {
     const open = S.openRun === r.id, e = d.actToEvent.get(r.id);
     return `<button class="list-row" data-act="toggle-run" data-ath="${esc(a.id)}" data-aid="${esc(r.id)}" aria-expanded="${open}">
-        ${stIcon(e ? 'done' : 'planned', 15)}
-        <span class="grow"><span class="nm">${esc(r.name || r.type)}</span><br><span class="meta">${esc(dayLabel(dayKey(r.start_date_local)))}${e ? '' : ' · unplanned'}${reviewedSet().has(r.id) ? ' · reviewed' : ''}</span></span>
+        ${stIcon(isStub(r) ? 'unknown' : 'done', 15)}
+        <span class="grow"><span class="nm">${esc(activityName(r))}</span><br><span class="meta">${esc(dayLabel(dayKey(r.start_date_local)))}${e || isStub(r) || a.errors.events ? '' : ' · unplanned'}${reviewedSet().has(r.id) ? ' · reviewed' : ''}</span></span>
         <span class="num">${distL(r.distance)}<br><span class="meta">${pace(r.distance, r.moving_time)}</span></span></button>
       ${open ? `<div style="padding:4px 0 12px">${runCard(a, r, false)}</div>` : ''}`;
-  }).join('') : '<p class="muted">No activities in the last 90 days.</p>'}</div></div>`;
+  }).join('') : `<p class="muted">${a.errors.activities ? 'Activities unavailable.' : 'No activities loaded.'}</p>`}</div></div>`;
 }
 function renderReview(){
   const q = reviewQueue();
-  const head = `<h1>Review</h1><p class="sub">Runs from the last ${REVIEW_DAYS} days you haven’t reviewed. Comments show up on the run in Intervals.icu.</p>`;
+  const head = `<h1>Review</h1><p class="sub">Unreviewed runs from the last ${REVIEW_DAYS} days. ${isDemo() ? 'Demo comments stay on this device.' : 'Comments show up on the run in Intervals.icu.'}</p>`;
   if (!visible().length) return head + emptyAthletes();
   if (!q.length) return head + `<div class="card empty">${ic('check', 28)}<h2>All caught up</h2><p>No new runs to review.</p></div>`;
   return head + `<div class="stack">${q.map(({ a, r }) => runCard(a, r, true)).join('')}</div>`;
 }
-function newPlan(){ const T = tpl('easy'); return { ath: [], date: ymd(addDays(today0(), 1)), metric: 'Pace', key: 'easy', name: T.name, sections: T.sections, custom: null }; }
+function newPlan(){
+  const T = tpl('easy');
+  return {
+    ath: [], date: ymd(addDays(today0(), 1)), metric: 'Pace', key: 'easy', name: T.name,
+    sections: T.sections, custom: null, attempts: new Map(), result: null
+  };
+}
 function planText(){ return S.plan.custom != null ? S.plan.custom : buildText(S.plan.sections, S.plan.metric); }
 function planSummary(){
-  const e = estimate(S.plan.sections), parts = [];
-  if (e.sec) parts.push(Math.round(e.sec / 60) + ' min'); if (e.m) parts.push(distL(e.m));
-  const n = S.plan.ath.length;
-  return (S.plan.custom != null ? 'Custom text · ' : '') + (parts.length ? '≈ ' + parts.join(' + ') : 'Add a step') + ' · ' + (n ? n + ' runner' + (n > 1 ? 's' : '') + ' selected' : 'no runners selected');
+  const typicalPace = median(S.plan.ath.map(id => byId(id)?.d.usualPace).filter(Boolean)) || DEFAULT_PACE;
+  const e = estimate(planText(), typicalPace);
+  if (!e.sec || !e.m) return 'Enter a timed or distance step to see an estimate.';
+  const duration = e.sec >= 60 ? Math.round(e.sec / 60) + ' min' : Math.max(1, Math.round(e.sec)) + ' sec';
+  return `Estimated ${duration} · ${distL(e.m, e.m / U().d < 1 ? 2 : 1)}${e.incomplete ? ' for recognized steps' : ''}`;
 }
 function stepRow(si, ti, st){
   const p = `s.${si}.st.${ti}`, metric = S.plan.metric;
@@ -925,32 +1155,33 @@ function stepRow(si, ti, st){
     <select data-p="${p}.unit" aria-label="Unit">${UNITS.map(([v, l]) => `<option value="${v}" ${st.unit === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
     <select data-p="${p}.target" aria-label="Target">${zones}</select>
     <button class="xbtn" data-act="p-del-step" data-s="${si}" data-t="${ti}" aria-label="Remove step">${ic('x')}</button>
-    ${st.target === 'custom' && metric === 'Pace' ? `<div class="pace">Pace <input type="text" placeholder="7:30" value="${esc(st.pf)}" data-p="${p}.pf" aria-label="Pace from"> to <input type="text" placeholder="7:50" value="${esc(st.pt)}" data-p="${p}.pt" aria-label="Pace to (optional)"> ${U().pace}</div>` : ''}
+    ${st.target === 'custom' && metric === 'Pace' ? `<div class="pace">Pace <input type="text" placeholder="7:30" value="${esc(st.pf)}" data-p="${p}.pf" aria-label="Pace from"> to <input type="text" placeholder="7:50" value="${esc(st.pt)}" data-p="${p}.pt" aria-label="Pace to (optional)"> ${st.paceUnit || U().pace}</div>` : ''}
   </div>`;
 }
 function renderPlan(){
   if (!S.plan) S.plan = newPlan();
   const P = S.plan, list = visible();
+  const locked = S.loading || S.busy;
   const secs = P.sections.map((s, si) => `<div class="sec"><div class="sec-h">
       <input type="text" value="${esc(s.title)}" data-p="s.${si}.title" aria-label="Section name">
       <span class="small muted">×</span><input type="number" min="1" step="1" value="${esc(s.reps)}" data-p="s.${si}.reps" aria-label="Repeats"><span class="small muted">repeats</span>
       <button class="xbtn x" data-act="p-del-sec" data-s="${si}" aria-label="Remove section">${ic('x')}</button></div>
       ${s.steps.map((st, ti) => stepRow(si, ti, st)).join('')}
       <button class="btn ghost sm" data-act="p-add-step" data-s="${si}" style="margin-top:6px">${ic('plus', 14)} Add step</button></div>`).join('');
-  const tk = ymd(today0()), ids = P.ath.length ? P.ath : list.map(a => a.id), up = [];
-  for (const a of list) if (ids.includes(a.id)) for (const i of a.d.evInfo) if (i.day >= tk && i.state !== 'done') up.push({ a, i });
+  const tk = ymd(today0()), up = [];
+  for (const a of list) for (const i of a.d.evInfo) if (i.day >= tk && i.state !== 'done') up.push({ a, i });
   up.sort((x, y) => x.i.day.localeCompare(y.i.day) || String(x.a.name).localeCompare(String(y.a.name)));
-  return `<h1>Plan a workout</h1><p class="sub">Build it once, send it to one runner or several. It lands on their Intervals.icu calendar, which sends it on to their watch.</p>
+  return `<h1>Plan a workout</h1><p class="sub">${isDemo() ? 'Demo workouts stay on this device.' : 'Send a workout to one or more runners’ Intervals.icu calendars.'}</p>
   <div class="two">
   <div class="card">
-    <label class="f" style="margin-top:0">Runners</label>
-    <div class="chips">${list.map(a => `<button class="tog" data-act="p-ath" data-id="${esc(a.id)}" aria-pressed="${P.ath.includes(a.id)}">${avatar(a, 'sm')}${esc(first(a.name))}</button>`).join('')}
+    <div class="f" id="plan-runners" style="margin-top:0">Runners</div>
+    <div class="chips" role="group" aria-labelledby="plan-runners">${list.map(a => `<button class="tog" data-act="p-ath" data-id="${esc(a.id)}" aria-label="${esc(a.name)}" aria-pressed="${P.ath.includes(a.id)}">${avatar(a, 'sm')}${esc(first(a.name))}</button>`).join('')}
       ${list.length > 1 ? `<button class="tog plain" data-act="p-all" aria-pressed="${P.ath.length === list.length}">Everyone</button>` : ''}</div>
     <div class="row"><div><label class="f" for="p-date">Date</label><input type="date" id="p-date" value="${esc(P.date)}" data-pf="date"></div>
       <div><label class="f" for="p-name">Workout name</label><input type="text" id="p-name" value="${esc(P.name)}" data-pf="name"></div></div>
-    <label class="f">Start from a template</label>
-    <div class="chips">${TPLS.map(([k, l]) => `<button class="tog plain" data-act="p-tpl" data-key="${k}" aria-pressed="${P.key === k}">${l}</button>`).join('')}</div>
-    <label class="f">Targets</label>
+    <div class="f" id="plan-templates">Start from a template</div>
+    <div class="chips" role="group" aria-labelledby="plan-templates">${TPLS.map(([k, l]) => `<button class="tog plain" data-act="p-tpl" data-key="${k}" aria-pressed="${P.key === k}">${l}</button>`).join('')}</div>
+    <div class="f">Targets</div>
     <div class="seg" role="group" aria-label="Target type"><button data-act="p-metric" data-m="Pace" aria-pressed="${P.metric === 'Pace'}">Pace zones</button><button data-act="p-metric" data-m="HR" aria-pressed="${P.metric === 'HR'}">Heart-rate zones</button></div>
     <div class="hint">Zones come from each runner’s own pace and heart-rate zones in Intervals.icu, so one workout fits everyone.</div>
     ${secs}
@@ -958,63 +1189,91 @@ function renderPlan(){
   </div>
   <div>
     <div class="card">
-      <label class="f" for="plan-text" style="margin-top:0">What gets sent ${P.custom != null ? `<button class="btn ghost sm" data-act="p-reset-text" style="float:right;margin-top:-6px">Reset to builder</button>` : ''}</label>
+      <label class="f" for="plan-text" style="margin-top:0">What gets sent</label>
       <textarea id="plan-text" class="mono" rows="9" spellcheck="false">${esc(planText())}</textarea>
+      <div id="plan-reset" ${P.custom == null ? 'hidden' : ''}><button class="btn ghost sm" data-act="p-reset-text">Reset to builder</button></div>
       <div class="hint">You can edit this text directly. It uses the Intervals.icu workout format.</div>
       <p class="small" id="plan-sum" style="margin:12px 0">${esc(planSummary())}</p>
-      <button class="btn primary" style="width:100%" data-act="p-send" ${S.sending ? 'disabled' : ''}>${ic('send')} Send to ${P.ath.length ? P.ath.length + ' runner' + (P.ath.length > 1 ? 's' : '') : '…'}</button>
+      <button class="btn primary" style="width:100%" data-act="p-send" ${locked ? 'disabled' : ''}>${ic('send')} ${S.busy === 'workout' ? 'Sending…' : P.ath.length ? 'Send to ' + P.ath.length + ' runner' + (P.ath.length > 1 ? 's' : '') : 'Send workout'}</button>
+      ${P.result ? `<p class="small result" role="status">${esc(P.result)}</p>` : ''}
       <div class="hint">Shows up on their watch after the next sync, as long as they turned on workout sending in Intervals.icu.</div>
     </div>
-    <div class="card section"><h2>Coming up</h2>${up.length ? up.slice(0, 12).map(({ a, i }) => `<div class="list-row" style="cursor:default">${avatar(a, 'sm')}<span class="grow"><span class="nm">${esc(i.e.name || 'Workout')}</span><br><span class="meta">${esc(first(a.name))} · ${esc(dayLabel(i.day))}</span></span>
-        ${S.confirmDelete === String(i.e.id) ? `<span class="confirm">Delete? <button class="btn sm" data-act="del-yes" data-ath="${esc(a.id)}" data-ev="${esc(i.e.id)}">Yes</button><button class="btn ghost sm" data-act="del-no">No</button></span>` : `<button class="xbtn" data-act="del-ev" data-ev="${esc(i.e.id)}" aria-label="Delete ${esc(i.e.name || 'workout')}">${ic('x')}</button>`}</div>`).join('') + (up.length > 12 ? `<p class="small muted" style="margin:8px 0 0">+ ${up.length - 12} more further out</p>` : '') : '<p class="muted small">Nothing planned yet.</p>'}</div>
+    <div class="card section"><h2>Coming up</h2>${up.length ? up.map(({ a, i }) => `<div class="list-row" style="cursor:default">${avatar(a, 'sm')}<span class="grow"><span class="nm">${esc(i.e.name || 'Workout')}</span><br><span class="meta">${esc(first(a.name))} · ${esc(dayLabel(i.day))}</span></span>
+        ${S.confirmDelete === eventKey(a.id, i.e.id) ? `<span class="confirm"><button class="btn sm" data-act="del-yes" data-ath="${esc(a.id)}" data-ev="${esc(i.e.id)}" ${locked ? 'disabled' : ''}>Yes, delete</button><button class="btn ghost sm" data-act="del-no">Keep</button></span>` : `<button class="xbtn" data-act="del-ev" data-ath="${esc(a.id)}" data-ev="${esc(i.e.id)}" aria-label="Delete ${esc(i.e.name || 'workout')} for ${esc(first(a.name))}" ${locked ? 'disabled' : ''}>${ic('x')}</button>`}</div>`).join('') : '<p class="muted small">Nothing planned yet.</p>'}</div>
   </div></div>`;
 }
 function runnerMessage(){
   const link = String(S.settings.groupLink || '').trim();
-  return `Hi! I'm moving our training to Intervals.icu so your workouts show up right on your watch. It's a one-time setup that takes about 5 minutes:
+  return `Hi! We’ll use Intervals.icu to share workouts and review your runs.
 
-1. Create a free account at https://intervals.icu
-2. Go to Settings → Connections and connect your Garmin, COROS or Suunto account. Connect the watch account directly (not through Strava), and turn on the option to send planned workouts to your watch.
-3. Join my coaching group: ${link || "I'll send you the link"}
+1. Create a free Intervals.icu account at https://intervals.icu
+2. In Settings → Connections, connect your Garmin, COROS or Suunto account directly and tick “Upload planned workouts” in that watch’s box. Strava imports give Coach Desk limited details. COROS users may need to add the “Intervals.icu Training Plan” to the calendar in the COROS app.
+3. On the Intervals.icu Athletes page, choose “Add a coach” and send me a coach request.${link ? ' You can also request to join my coaching group at ' + link + ' and accept the invitation when it arrives.' : ''}
+4. In Intervals.icu Settings, open the Apps tab and set Who can access your data using apps to Your coaches.
 
-That's it. Keep running with your watch like normal. Your runs come to me automatically, and my comments on your runs will show up in Intervals.icu.`;
+Once connected, your watch can receive workouts from Intervals.icu. You can read my comments on your runs there.`;
+}
+function checkItem(label, { status, detail = '' }){
+  const states = {
+    pass: ['Pass', 'check', 'var(--good)'],
+    fail: ['Fail', 'x', 'var(--crit)'],
+    skip: ['Skipped', 'info', 'var(--muted)']
+  };
+  const [text, icon, color] = states[status];
+  return `<li><span class="ico-c" style="--c:${color}">${ic(icon, 14)}</span> <b>${text}</b> · ${esc(label)}${detail ? ' · ' + esc(detail) : ''}</li>`;
+}
+function diagnosticHtml(locked){
+  const report = S.checks;
+  const list = report ? `<ul class="checks">${checkItem('Key accepted', report.key)}${checkItem(report.roster.label, report.roster)}</ul>
+    ${report.runners.map(({ name, items }) => `<div><h3>${esc(name)}</h3><ul class="checks">${items.map(([key, result]) => checkItem(RESOURCE_LABELS[key], result)).join('')}</ul></div>`).join('')}` : '';
+  return `<div class="card"><h2>Connection diagnostics</h2>
+    <p class="small">Check your key, runner list and read access. This check only reads data.</p>
+    <button class="btn" data-act="check" ${locked ? 'disabled' : ''}>${S.busy === 'check' ? 'Checking…' : 'Check connection'}</button>
+    <div aria-live="polite">${list}</div>
+    <p class="small">In Live mode, send a one-minute workout to your own calendar. Coach Desk checks that Intervals.icu parsed its steps and then removes it.</p>
+    <button class="btn" data-act="test-workout" ${locked || isDemo() ? 'disabled' : ''}>${S.busy === 'test' ? 'Testing…' : S.testCleanup ? 'Retry test workout cleanup' : 'Send a test workout to me'}</button>
+    ${S.testResult ? `<ul class="checks" aria-live="polite">${checkItem('Test workout', S.testResult)}</ul>` : ''}
+  </div>`;
 }
 function renderSettings(){
   const s = S.settings, all = S.data ? S.data.athletes : [];
-  const num = (k, label, hint, unit) => `<div class="setrow"><div><div><b>${label}</b></div><div class="small muted">${hint}</div></div><div style="display:flex;align-items:center;gap:6px"><input type="number" value="${esc(s[k])}" data-s="${k}" aria-label="${esc(label)}"><span class="small muted">${unit}</span></div></div>`;
+  const locked = S.loading || S.busy;
+  const disabled = locked ? 'disabled' : '';
+  const num = (k, label, hint, unit, min, max = '') => `<div class="setrow"><div><label for="s-${k}"><b>${label}</b></label><div class="small muted" id="hint-${k}">${hint}</div></div><div style="display:flex;align-items:center;gap:6px"><input type="number" id="s-${k}" value="${esc(s[k])}" data-s="${k}" aria-describedby="hint-${k}" min="${min}" max="${max}" required><span class="small muted">${unit}</span></div></div>`;
   return `<h1>Settings</h1><p class="sub">Everything here is saved in this browser only.</p>
   <div class="two">
   <div class="stack">
     <div class="card"><h2>Data</h2>
-      <div class="seg" role="group" aria-label="Data source"><button data-act="mode" data-mode="demo" aria-pressed="${isDemo()}">Demo runners</button><button data-act="mode" data-mode="live" aria-pressed="${!isDemo()}">Live from Intervals.icu</button></div>
-      ${isDemo() ? '<p class="small muted">You’re looking at 5 sample runners. Switch to live once her runners are on Intervals.icu.</p>' : ''}
-      <label class="f" for="s-key">Her Intervals.icu API key</label>
-      <input type="password" id="s-key" autocomplete="off" spellcheck="false" placeholder="Paste API key" value="${esc(s.apiKey)}" data-s="apiKey">
-      <div class="hint">In Intervals.icu: Settings → Developer Settings (near the bottom) → API key. It lets this app read and update her coached runners’ data, so keep it private.</div>
-      <div class="actions" style="justify-content:flex-start"><button class="btn primary sm" data-act="connect">${ic('refresh', 14)} Connect &amp; load</button></div>
-      <details class="tbl" style="margin-top:10px"><summary>Advanced</summary><label class="f" for="s-base">API address</label><input type="text" id="s-base" value="${esc(s.base)}" data-s="base"><div class="hint">Only change this if you set up a relay in front of Intervals.icu.</div></details>
+      <div class="seg" role="group" aria-label="Data source"><button data-act="mode" data-mode="demo" aria-pressed="${isDemo()}" ${disabled}>Demo runners</button><button data-act="mode" data-mode="live" aria-pressed="${!isDemo()}" ${disabled}>Live from Intervals.icu</button></div>
+      ${isDemo() ? '<p class="small muted">You’re looking at five sample runners. Demo changes stay on this device.</p>' : ''}
+      <label class="f" for="s-key">Your Intervals.icu API key</label>
+      <input type="password" id="s-key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste API key" value="${esc(s.apiKey)}" data-s="apiKey" ${disabled}>
+      <div class="hint">In Intervals.icu, open Settings → Developer Settings near the bottom and copy your API key. Keep it private.</div>
+      <div class="actions" style="justify-content:flex-start"><button class="btn primary sm" data-act="connect" ${disabled}>${ic('refresh', 14)} Connect &amp; load</button></div>
+      <details id="settings-advanced" class="tbl" style="margin-top:10px"><summary>Advanced</summary><label class="f" for="s-base">API address</label><input type="text" id="s-base" inputmode="url" autocapitalize="off" spellcheck="false" value="${esc(s.base)}" data-s="base" ${disabled}><div class="hint">Use https://intervals.icu unless you have your own trusted relay.</div></details>
     </div>
     <div class="card"><h2>Runners</h2>
       ${all.length ? all.map(a => `<div class="setrow"><div style="display:flex;align-items:center;gap:8px">${avatar(a, 'sm')}<span>${esc(a.name)} <span class="small muted">${esc(a.id)}</span></span></div><button class="tog plain" data-act="hide" data-id="${esc(a.id)}" aria-pressed="${!s.hidden.includes(a.id)}">${s.hidden.includes(a.id) ? 'Hidden' : 'Shown'}</button></div>`).join('') : '<p class="small muted">No runners loaded.</p>'}
       <label class="f" for="s-add">Add a runner by Intervals.icu athlete ID</label>
-      <div style="display:flex;gap:8px"><input type="text" id="s-add" placeholder="e.g. i123456"><button class="btn sm" data-act="add-id">Add</button></div>
+      <div style="display:flex;gap:8px"><input type="text" id="s-add" placeholder="e.g. i123456" ${disabled}><button class="btn sm" data-act="add-id" ${disabled}>Add</button></div>
       <div class="hint">Only needed if a runner you coach doesn’t appear automatically. Their ID is in their profile link on Intervals.icu.</div>
-      ${s.extraIds.length ? `<div class="chips" style="margin-top:8px">${s.extraIds.map(id => `<button class="tog plain" data-act="rm-id" data-id="${esc(id)}">${esc(id)} ${ic('x', 12)}</button>`).join('')}</div>` : ''}
+      ${s.extraIds.length ? `<div class="chips" style="margin-top:8px">${s.extraIds.map(id => `<button class="tog plain" data-act="rm-id" data-id="${esc(id)}" aria-label="Remove manually added runner ${esc(id)}" ${disabled}>${esc(id)} ${ic('x', 12)}</button>`).join('')}</div>` : ''}
     </div>
+    ${diagnosticHtml(locked)}
   </div>
   <div class="stack">
     <div class="card"><h2>Units</h2><div class="seg" role="group" aria-label="Units"><button data-act="units" data-u="mi" aria-pressed="${s.units === 'mi'}">Miles</button><button data-act="units" data-u="km" aria-pressed="${s.units === 'km'}">Kilometers</button></div></div>
     <div class="card"><h2>Flag thresholds</h2>
-      ${num('jump', 'Mileage jump', 'Last 7 days vs the 4-week average before it', '%')}
-      ${num('missed', 'Missed sessions', 'Planned workouts skipped in the last 7 days', 'runs')}
-      ${num('formFloor', 'Form floor', 'Fitness minus fatigue below this is flagged', '')}
-      ${num('rhr', 'Resting HR rise', '3-day average above usual', 'bpm')}
-      ${num('hrv', 'HRV drop', '3-day average below usual', '%')}
+      ${num('jump', 'Mileage jump', 'Last 7 days vs the 4-week average before it', '%', 0)}
+      ${num('missed', 'Missed sessions', 'Planned workouts skipped in the last 7 days', 'runs', 1)}
+      ${num('formFloor', 'Form floor', 'Fitness minus fatigue below this is flagged', '', '')}
+      ${num('rhr', 'Resting HR rise', '3-day average above usual', 'bpm', 1)}
+      ${num('hrv', 'HRV drop', '3-day average below usual', '%', 1, 100)}
     </div>
     <div class="card"><h2>Message for new runners</h2>
-      <label class="f" for="s-group" style="margin-top:0">Her coaching group link (optional)</label>
+      <label class="f" for="s-group" style="margin-top:0">Your coaching group link (optional)</label>
       <input type="text" id="s-group" placeholder="https://intervals.icu/g/…" value="${esc(s.groupLink)}" data-s="groupLink">
-      <textarea id="runner-msg" rows="11" style="margin-top:10px" readonly>${esc(runnerMessage())}</textarea>
+      <textarea id="runner-msg" rows="11" style="margin-top:10px" aria-label="Runner setup message" readonly>${esc(runnerMessage())}</textarea>
       <div class="actions" style="justify-content:flex-start"><button class="btn sm" data-act="copy" data-target="runner-msg">${ic('copy', 14)} Copy message</button></div>
     </div>
   </div></div>`;
@@ -1022,79 +1281,270 @@ function renderSettings(){
 
 /* ---------- render ---------- */
 function render(){
+  const focused = document.activeElement;
+  const advancedOpen = $('#settings-advanced')?.open;
+  hideTip();
   $('#hdr').innerHTML = headerHtml();
   $('#nav').innerHTML = navHtml();
-  let html = S.error ? `<div class="banner">${ic('alert')}<div>${esc(S.error)}</div></div>` : '';
+  let html = S.error ? `<div class="banner" role="alert">${ic('alert')}<div>${esc(S.error)}</div></div>` : '';
   if (!S.data) html += '<div class="card empty">Loading…</div>';
   else html += ({ today: renderToday, athlete: renderAthlete, review: renderReview, plan: renderPlan, settings: renderSettings }[S.view] || renderToday)();
   $('#view').innerHTML = html;
+  if (advancedOpen && $('#settings-advanced')) $('#settings-advanced').open = true;
+  if (focused?.id) document.getElementById(focused.id)?.focus({ preventScroll: true });
+  else if (focused?.matches('button[data-act]')){
+    const next = [...document.querySelectorAll('button[data-act]')].find(button =>
+      Object.entries(focused.dataset).every(([key, value]) => button.dataset[key] === value));
+    next?.focus({ preventScroll: true });
+  }
   afterRender();
 }
 function afterRender(){
-  if (isDemo() || !S.data) return;
-  if (S.view === 'review') reviewQueue().slice(0, 20).forEach(({ a, r }) => ensureMessages(a.id, r.id));
+  if (isDemo() || !S.connection || S.loading || !S.data) return;
+  if (S.view === 'review') reviewQueue().forEach(({ a, r }) => { if (!isStub(r)) ensureMessages(a, r.id); });
+  if (S.view === 'athlete' && S.openRun){
+    const a = byId(S.athleteId), r = a?.activities.find(r => r.id === S.openRun);
+    if (r && !isStub(r)) ensureMessages(a, r.id);
+  }
 }
-function go(v){ S.view = v; S.confirmDelete = null; render(); window.scrollTo(0, 0); }
+function go(v){
+  S.view = v;
+  S.confirmDelete = null;
+  render();
+  const heading = $('#view h1, #view h2');
+  if (heading){
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }
+  window.scrollTo(0, 0);
+}
 let toastT;
-function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 4500); }
 
 /* ---------- actions ---------- */
-async function ensureMessages(athId, actId){
-  const a = byId(athId); if (!a || a.messages[actId] !== undefined) return;
-  if (isDemo()){ a.messages[actId] = []; return; }
-  a.messages[actId] = undefined;
-  try {
-    const res = await api(`/activity/${encodeURIComponent(actId)}/messages`);
-    a.messages[actId] = (Array.isArray(res) ? res : []).map(m => ({ id: m.id, name: m.name || a.name, content: m.content || '', created: m.created, mine: S.data.me && String(m.athlete_id) === S.data.me.id }));
-  } catch (e) { a.messages[actId] = null; }
-  const el = document.getElementById('thread-' + safeId(actId)); if (el) el.innerHTML = threadHtml(a, { id: actId });
+function ensureMessages(a, actId){
+  if (isDemo() || a.messages.has(actId)) return;
+  if (a.pendingMessages.has(actId)) return a.pendingMessages.get(actId);
+  const me = S.data.me;
+  const pending = apiList(messagesPath(actId))
+    .then(rows => a.messages.set(actId, rows.filter(m => m && !m.deleted).map(m => ({
+      id: m.id, name: m.name || a.name, content: m.content || '', created: m.created,
+      mine: String(m.athlete_id) === me.id
+    })).sort((x, y) => new Date(x.created) - new Date(y.created))))
+    .catch(e => a.messages.set(actId, { error: friendlyError(e, 'runner') }))
+    .finally(() => {
+      a.pendingMessages.delete(actId);
+      if (byId(a.id) !== a) return;
+      const el = document.getElementById('thread-' + safeId(actId));
+      if (el) el.innerHTML = threadHtml(a, actId);
+    });
+  a.pendingMessages.set(actId, pending);
+  return pending;
 }
 async function sendComment(athId, actId){
+  if (S.busy || S.loading) return;
   const a = byId(athId), ta = document.getElementById('reply-' + safeId(actId));
-  const text = ta ? ta.value.trim() : '';
-  if (!text){ toast('Write a comment first'); if (ta) ta.focus(); return; }
-  S.sending = true;
+  if (!a || !ta) return;
+  const draft = ta.value, content = draft.trim();
+  if (!content){ toast('Write a comment first.'); ta.focus(); return; }
+  S.busy = 'comment';
+  render();
   try {
-    if (!isDemo()) await api(`/activity/${encodeURIComponent(actId)}/messages`, { method: 'POST', body: { content: text } });
-    (a.messages[actId] = a.messages[actId] || []).push({ id: Date.now(), name: 'You', content: text, created: new Date().toISOString(), mine: true });
+    let result;
+    if (!isDemo()){
+      const connection = activeConnection();
+      await ensureMessages(a, actId);
+      result = await api(messagesPath(actId), { method: 'POST', body: { content }, connection });
+    }
+    const messages = a.messages.get(actId);
+    a.messages.set(actId, [...(Array.isArray(messages) ? messages : []), {
+      id: result?.id || Date.now(), content, created: new Date().toISOString(), mine: true
+    }]);
+    if (S.commentDrafts.get(actId) === draft) S.commentDrafts.delete(actId);
     markReviewed(actId);
-    toast(isDemo() ? 'Demo: comment saved here only' : 'Comment sent to ' + first(a.name));
-  } catch (e) { toast(friendlyError(e)); }
-  S.sending = false; render();
+    toast(isDemo() ? 'Demo comment saved on this device.' : 'Comment sent to ' + first(a.name) + '.');
+  } catch (e) { toast(friendlyError(e, 'runner', true)); }
+  finally { S.busy = ''; render(); }
 }
 function setPlanPath(path, val){
   const p = path.split('.'), sec = S.plan.sections[+p[1]]; if (!sec) return;
-  if (p[2] === 'st'){ const st = sec.steps[+p[3]]; if (st) st[p[4]] = val; } else sec[p[2]] = val;
+  if (p[2] === 'st'){
+    const st = sec.steps[+p[3]];
+    if (st){
+      if (p[4] === 'target' && val === 'custom' && !st.paceUnit) st.paceUnit = U().pace;
+      st[p[4]] = val;
+    }
+  } else sec[p[2]] = val;
+}
+const eventKey = (athId, evId) => athId + '/' + evId;
+async function createEvent(athId, body, connection){
+  const event = await api(athletePath(athId) + '/events?upsertOnUid=true', { method: 'POST', body, connection });
+  if (event?.id == null) throw invalidResponse();
+  return trimEv(event);
+}
+async function removeEvent(athId, evId, connection){
+  try {
+    await api(athletePath(athId) + '/events/' + encodeURIComponent(evId), { method: 'DELETE', connection });
+  } catch (e) {
+    if (e.status !== 404) throw e;
+  }
+}
+function validPace(step){
+  const from = step.pf.trim(), to = step.pt.trim();
+  const valid = value => /^\d+:[0-5]\d$/.test(value) && paceSeconds(value) > 0;
+  return valid(from) && (!to || (valid(to) && paceSeconds(to) >= paceSeconds(from)));
 }
 async function sendWorkout(){
+  if (S.busy || S.loading) return;
   const P = S.plan, text = planText().trim();
-  if (!P.ath.length) return toast('Pick at least one runner');
-  if (!P.date) return toast('Pick a date');
-  if (!text) return toast('The workout is empty');
-  S.sending = true; render();
-  const sent = [], failed = [];
-  for (const id of P.ath){
-    const a = byId(id);
-    const body = { category: 'WORKOUT', type: 'Run', name: P.name || 'Run', description: text, start_date_local: P.date + 'T00:00:00' };
-    try {
-      let ev;
-      if (isDemo()){ const e = estimate(P.sections); ev = Object.assign({ id: 'n' + Date.now() + id, distance: e.m || (e.sec ? e.sec / a.d.plannedDistOf({ moving_time: 1 }) : 0) }, body); }
-      else ev = trimEv(await api(`/athlete/${encodeURIComponent(id)}/events`, { method: 'POST', body }));
-      a.events.push(ev); sent.push(first(a.name));
-    } catch (e) { failed.push(first(a.name)); console.warn(e); }
+  const selected = visible().filter(a => P.ath.includes(a.id));
+  if (!selected.length) return toast('Pick at least one runner.');
+  if (!P.date) return toast('Pick a date.');
+  if (!text.split('\n').some(line => /^\s*-\s*\S/.test(line))) return toast('Add a workout step first.');
+  if (P.custom == null && P.metric === 'Pace' && P.sections.some(s => s.steps.some(st => st.amt > 0 && st.target === 'custom' && !validPace(st)))){
+    return toast('Enter an exact pace such as 7:30, or a range from faster to slower.');
   }
-  S.sending = false; prepare(); render();
-  if (failed.length) toast('Couldn’t send to ' + failed.join(', ') + (sent.length ? '. Sent to ' + sent.join(', ') : ''));
-  else toast((isDemo() ? 'Demo: added for ' : 'Sent to ') + sent.join(', '));
+  const draft = { category: 'WORKOUT', type: 'Run', name: P.name.trim() || 'Run', description: text, start_date_local: P.date + 'T00:00:00' };
+  const revision = JSON.stringify(draft);
+  let connection;
+  try { if (!isDemo()) connection = activeConnection(); }
+  catch (e) { toast(friendlyError(e)); return; }
+  S.busy = 'workout';
+  P.result = null;
+  render();
+  const sent = [], failed = [];
+  for (const a of selected){
+    try {
+      const attempt = P.attempts.get(a.id);
+      const uid = attempt?.revision === revision ? attempt.uid : crypto.randomUUID();
+      P.attempts.set(a.id, { revision, uid });
+      const body = { ...draft, uid };
+      let ev;
+      if (isDemo()){
+        const e = estimate(text, a.d.usualPace || DEFAULT_PACE);
+        ev = { ...body, id: uid, distance: e.m, moving_time: Math.round(e.sec) };
+      } else ev = await createEvent(a.id, body, connection);
+      a.events = [...a.events.filter(item => item.id !== ev.id), ev];
+      P.attempts.delete(a.id);
+      sent.push(a);
+    } catch (e) { failed.push(a.name + ' · ' + friendlyError(e, 'runner', true)); }
+  }
+  const sentIds = new Set(sent.map(a => a.id));
+  P.ath = P.ath.filter(id => !sentIds.has(id));
+  const success = sent.length ? (isDemo() ? 'Demo workout added for ' : 'Workout sent to ') + sent.map(a => a.name).join(', ') + '.' : '';
+  P.result = [success, ...failed].filter(Boolean).join(' ');
+  S.busy = '';
+  prepare();
+  render();
+  if (S.view !== 'plan') toast(P.result);
 }
 async function deleteEvent(athId, evId){
-  const a = byId(athId); if (!a) return;
+  const a = byId(athId);
+  if (!a || S.busy || S.loading || S.confirmDelete !== eventKey(athId, evId)) return;
+  S.busy = 'delete';
+  render();
   try {
-    if (!isDemo()) await api(`/athlete/${encodeURIComponent(athId)}/events/${encodeURIComponent(evId)}`, { method: 'DELETE' });
+    if (!isDemo()) await removeEvent(athId, evId, activeConnection());
     a.events = a.events.filter(e => String(e.id) !== String(evId));
-    toast('Workout removed');
-  } catch (e) { toast(friendlyError(e)); }
-  S.confirmDelete = null; prepare(); render();
+    S.confirmDelete = null;
+    toast(isDemo() ? 'Demo workout removed.' : 'Workout removed.');
+  } catch (e) { toast(friendlyError(e, 'runner', true)); }
+  finally { S.busy = ''; prepare(); render(); }
+}
+async function checkRunner(row, connection){
+  const data = await readRunner(row.id, connection, 30);
+  const items = Object.entries(data).map(([key, result]) => [
+    key, result.status === 'fulfilled' ? { status: 'pass' } : { status: 'fail', detail: friendlyError(result.reason, 'runner') }
+  ]);
+  const activity = data.activities.value?.find(a => a?.id && !isStub(a));
+  let comments = { status: 'skip', detail: data.activities.value ? 'No readable activity in the last 30 days.' : 'Activities are unavailable.' };
+  if (activity){
+    try {
+      await apiList(messagesPath(activity.id), { connection });
+      comments = { status: 'pass' };
+    } catch (e) { comments = { status: 'fail', detail: friendlyError(e, 'runner') }; }
+  }
+  items.push(['comments', comments]);
+  return { name: row.name, items };
+}
+async function checkConnection(){
+  if (S.busy || S.loading) return;
+  S.busy = 'check';
+  S.checks = null;
+  render();
+  const report = { roster: { status: 'skip', label: 'Find runners' }, runners: [] };
+  try {
+    const connection = connectionSettings();
+    const me = await keyOwner(connection);
+    report.key = { status: 'pass', detail: me.name };
+    const rows = await liveRoster(me, connection);
+    report.roster = {
+      label: rows.length + (rows.length === 1 ? ' runner found' : ' runners found'),
+      status: rows.length ? 'pass' : 'fail',
+      detail: rows.length ? '' : 'Accept coach requests in Intervals.icu or add an athlete ID above.'
+    };
+    report.runners = await Promise.all(rows.map(row => checkRunner(row, connection)));
+  } catch (e) {
+    if (!report.key) report.key = { status: 'fail', detail: friendlyError(e) };
+    else report.roster = { status: 'fail', label: 'Find runners', detail: friendlyError(e) };
+  } finally {
+    S.checks = report;
+    S.busy = '';
+    render();
+  }
+}
+const TEST_NAME = 'Coach Desk connection test';
+const hasWorkoutSteps = event => Array.isArray(event?.workout_doc?.steps) && event.workout_doc.steps.length > 0;
+async function createTestEvent(test, connection){
+  const body = {
+    category: 'WORKOUT', type: 'Run', name: TEST_NAME, uid: test.uid,
+    description: '- 1m 7:10-7:25/mi Pace', start_date_local: test.day + 'T00:00:00'
+  };
+  try {
+    return await createEvent('0', body, connection);
+  } catch (e) {
+    if (!e.status || e.status >= 500){
+      // A timed-out response can still leave a workout on the calendar.
+      const list = await apiList('/athlete/0/events?oldest=' + test.day + '&newest=' + test.day + '&category=WORKOUT', { connection })
+        .catch(() => []);
+      const created = list.find(event => event.uid === test.uid);
+      if (created?.id != null) return created;
+    }
+    throw e;
+  }
+}
+async function testWorkout(){
+  if (S.busy || S.loading || isDemo()) return;
+  S.busy = 'test';
+  S.testResult = null;
+  render();
+  let connection, test = S.testCleanup, canClean = false, problem = '';
+  try {
+    connection = connectionSettings();
+    const me = await keyOwner(connection);
+    if (test && (test.owner !== me.id || test.base !== connection.base)) throw { message: 'Use the account that created the test workout to remove it.' };
+    if (!test){
+      test = { owner: me.id, base: connection.base, uid: crypto.randomUUID(), day: ymd(addDays(today0(), 1)), parsed: false };
+      const event = await createTestEvent(test, connection);
+      test.id = event.id;
+      canClean = true;
+      S.testCleanup = test;
+      test.parsed = hasWorkoutSteps(event) || hasWorkoutSteps(await api('/athlete/0/events/' + encodeURIComponent(test.id), { connection }));
+    } else canClean = true;
+  } catch (e) { problem = friendlyError(e); }
+  if (canClean){
+    try {
+      await removeEvent('0', test.id, connection);
+      S.testCleanup = null;
+    } catch (e) {
+      problem = 'Couldn’t remove ' + TEST_NAME + ' from ' + shortDate(test.day) + '. ' + friendlyError(e) + ' Retry cleanup here or delete it from your Intervals.icu calendar.';
+    }
+  }
+  if (problem) S.testResult = { status: 'fail', detail: problem + (canClean && !S.testCleanup ? ' The test workout was removed.' : '') };
+  else if (test.parsed) S.testResult = { status: 'pass', detail: 'Workout parsed into steps and removed from your calendar.' };
+  else S.testResult = { status: 'fail', detail: 'Intervals.icu returned no parsed steps. The test workout was removed.' };
+  S.busy = '';
+  render();
 }
 async function copyText(id){
   const el = document.getElementById(id); if (!el) return;
@@ -1108,10 +1558,18 @@ document.addEventListener('click', async ev => {
   switch (v.act){
     case 'nav': go(v.view); break;
     case 'athlete': S.athleteId = v.id; S.weekOffset = 0; S.openRun = null; go('athlete'); break;
-    case 'refresh': reload(); break;
+    case 'refresh': if (!S.busy && !S.loading) reload(); break;
     case 'week': S.weekOffset += +v.d; render(); break;
-    case 'toggle-run': S.openRun = S.openRun === v.aid ? null : v.aid; render(); if (S.openRun) ensureMessages(v.ath, v.aid); break;
-    case 'chip': { const ta = document.getElementById('reply-' + safeId(v.aid)); if (ta){ ta.value = (ta.value.trim() ? ta.value.trim() + ' ' : '') + v.text; ta.focus(); } break; }
+    case 'toggle-run': S.openRun = S.openRun === v.aid ? null : v.aid; render(); break;
+    case 'chip': {
+      const ta = document.getElementById('reply-' + safeId(v.aid));
+      if (ta){
+        ta.value = [ta.value.trim(), v.text].filter(Boolean).join(' ');
+        S.commentDrafts.set(v.aid, ta.value);
+        ta.focus();
+      }
+      break;
+    }
     case 'send': await sendComment(v.ath, v.aid); break;
     case 'mark': markReviewed(v.aid); render(); toast('Marked reviewed'); break;
     case 'plan-for': S.plan = newPlan(); S.plan.ath = [v.id]; go('plan'); break;
@@ -1125,15 +1583,53 @@ document.addEventListener('click', async ev => {
     case 'p-del-sec': S.plan.sections.splice(+v.s, 1); S.plan.custom = null; render(); break;
     case 'p-reset-text': S.plan.custom = null; render(); break;
     case 'p-send': await sendWorkout(); break;
-    case 'del-ev': S.confirmDelete = v.ev; render(); break;
+    case 'del-ev': S.confirmDelete = eventKey(v.ath, v.ev); render(); $('[data-act="del-yes"]')?.focus(); break;
     case 'del-no': S.confirmDelete = null; render(); break;
     case 'del-yes': await deleteEvent(v.ath, v.ev); break;
-    case 'mode': S.settings.mode = v.mode; saveSettings(); S.data = null; S.error = null; S.view = 'settings'; reload(); break;
-    case 'connect': { const k = $('#s-key'); if (k) S.settings.apiKey = k.value.trim(); S.settings.mode = 'live'; saveSettings(); S.data = null; await loadLive(); if (S.data && S.data.athletes.length && !S.error) { toast('Loaded ' + S.data.athletes.length + ' runner' + (S.data.athletes.length > 1 ? 's' : '')); go('today'); } break; }
-    case 'units': S.settings.units = v.u; saveSettings(); if (S.plan && S.plan.custom == null) { const T = tpl(S.plan.key); if (S.plan.key === 'long') S.plan.sections = T.sections; } prepare(); render(); break;
-    case 'hide': { const h = S.settings.hidden, i = h.indexOf(v.id); i >= 0 ? h.splice(i, 1) : h.push(v.id); saveSettings(); render(); break; }
-    case 'add-id': { const inp = $('#s-add'), id = inp ? inp.value.trim() : ''; if (!id) break; if (!S.settings.extraIds.includes(id)) S.settings.extraIds.push(id); saveSettings(); if (!isDemo()) loadLive(); else { render(); toast('Saved — applies to live data'); } break; }
-    case 'rm-id': S.settings.extraIds = S.settings.extraIds.filter(x => x !== v.id); saveSettings(); if (!isDemo()) loadLive(); else render(); break;
+    case 'mode':
+      if (S.busy || S.loading || S.settings.mode === v.mode) break;
+      S.settings.mode = v.mode;
+      saveSettings();
+      S.data = S.connection = null;
+      S.lastSync = null;
+      if (S.plan) S.plan = newPlan();
+      reload();
+      break;
+    case 'connect':
+      if (S.busy || S.loading) break;
+      S.settings.apiKey = $('#s-key').value.trim();
+      S.settings.base = $('#s-base').value.trim() || DEFAULTS.base;
+      S.settings.mode = 'live';
+      saveSettings();
+      await loadLive();
+      if (S.data?.athletes.length && !S.error && S.view === 'settings') go('today');
+      break;
+    case 'check': await checkConnection(); break;
+    case 'test-workout': await testWorkout(); break;
+    case 'units': S.settings.units = v.u; saveSettings(); prepare(); render(); break;
+    case 'hide': {
+      const h = S.settings.hidden, i = h.indexOf(v.id);
+      if (i >= 0) h.splice(i, 1);
+      else h.push(v.id);
+      saveSettings();
+      prepare();
+      render();
+      break;
+    }
+    case 'add-id': {
+      const id = $('#s-add').value.trim();
+      if (!/^i?[1-9][0-9]*$/i.test(id)){ toast('Enter the athlete’s ID as it appears in Intervals.icu.'); break; }
+      if (!S.settings.extraIds.includes(id)) S.settings.extraIds.push(id);
+      saveSettings();
+      if (!isDemo()) loadLive();
+      else { render(); toast('Athlete ID saved for Live mode.'); }
+      break;
+    }
+    case 'rm-id':
+      S.settings.extraIds = S.settings.extraIds.filter(x => x !== v.id);
+      saveSettings();
+      if (!isDemo()) loadLive(); else render();
+      break;
     case 'copy': copyText(v.target); break;
   }
 });
@@ -1141,18 +1637,29 @@ document.addEventListener('input', ev => {
   const el = ev.target;
   if (el.dataset.p && S.plan){
     setPlanPath(el.dataset.p, el.value); S.plan.custom = null;
-    if (el.tagName === 'SELECT') return render();
+    if (el.tagName === 'SELECT'){
+      render();
+      document.querySelector('[data-p="' + el.dataset.p + '"]')?.focus({ preventScroll: true });
+      return;
+    }
     const ta = $('#plan-text'); if (ta) ta.value = planText();
     const sm = $('#plan-sum'); if (sm) sm.textContent = planSummary();
+    $('#plan-reset').hidden = true;
   } else if (el.id === 'plan-text' && S.plan){
     S.plan.custom = el.value; const sm = $('#plan-sum'); if (sm) sm.textContent = planSummary();
+    $('#plan-reset').hidden = false;
   } else if (el.dataset.pf && S.plan){ S.plan[el.dataset.pf] = el.value; }
+  else if (el.dataset.reply) S.commentDrafts.set(el.dataset.reply, el.value);
   else if (el.id === 's-group'){ S.settings.groupLink = el.value; saveSettings(); const m = $('#runner-msg'); if (m) m.value = runnerMessage(); }
 });
 document.addEventListener('change', ev => {
   const el = ev.target; if (!el.dataset.s || el.id === 's-group') return;
   const k = el.dataset.s;
-  if (['jump', 'missed', 'formFloor', 'rhr', 'hrv'].includes(k)){ const n = parseFloat(el.value); if (!isNaN(n)) S.settings[k] = n; prepare(); }
+  if (el.type === 'number'){
+    if (!el.validity.valid){ el.value = S.settings[k]; return toast('Enter a valid threshold.'); }
+    S.settings[k] = Number(el.value);
+    prepare();
+  }
   else S.settings[k] = el.value.trim();
   saveSettings();
 });
@@ -1175,6 +1682,7 @@ let wasNarrow = narrow();
 window.addEventListener('resize', () => { if (narrow() !== wasNarrow){ wasNarrow = narrow(); if (S.view === 'athlete') render(); } });
 
 /* ---------- start ---------- */
+if (!S.settings.apiKey.trim()) S.settings.mode = 'demo';
 reload();
 </script>
 </body>
