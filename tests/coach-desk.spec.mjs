@@ -183,6 +183,75 @@ test('demo builds, edits, sends and deletes one calendar workout', async ({ page
   await checkWidth(page);
 });
 
+test('demo edits date, name and steps from the week strip and reopens from Coming up', async ({ page }) => {
+  await runner(page, 'Maya Chen').click();
+  const week = page.locator('.week');
+  await week.locator('.day').filter({ hasText: 'Thu 19' }).getByRole('button', { name: 'Edit Easy run', exact: true }).click();
+  const editor = page.getByRole('dialog', { name: 'Edit workout' });
+  await expect(editor.getByLabel('Workout steps')).toHaveValue(/Z2 Pace/);
+  await editor.getByLabel('Date').fill('2026-11-20');
+  await editor.getByLabel('Workout name').fill('Friday hills');
+  const steps = 'Hills 4x\n- Uphill 1m Z4 Pace\n- Jog 2m Z1 Pace';
+  await editor.getByLabel('Workout steps').fill(steps);
+  await editor.getByRole('button', { name: 'Save changes' }).click();
+  await expect(editor).toBeHidden();
+  await expect(week.locator('.day').filter({ hasText: 'Fri 20' })).toContainText('Friday hills');
+  await expect(week.locator('.day').filter({ hasText: 'Thu 19' })).not.toContainText('Easy run');
+  await tab(page, 'Plan').click();
+  const entry = page.getByRole('button', { name: 'Edit Friday hills for Maya' });
+  await entry.click();
+  await expect(editor.getByLabel('Date')).toHaveValue('2026-11-20');
+  await expect(editor.getByLabel('Workout steps')).toHaveValue(steps);
+  await editor.getByLabel('Workout name').fill('Discard this');
+  await editor.getByRole('button', { name: 'Cancel' }).click();
+  await expect(entry).toBeVisible();
+});
+
+test.describe('live workout editing', () => {
+  test.use({ expectedHttpErrors: { '/athlete/i41001/events/6107': 503 } });
+  test('updates the same event from Coming up and the week strip, preserving the draft on failure', async ({ page, request }) => {
+    const key = await connect(page, request, 'edit-error');
+    await tab(page, 'Plan').click();
+    const entry = page.getByRole('button', { name: 'Edit Weekend long run for Nora' });
+    const editor = page.getByRole('dialog', { name: 'Edit workout' });
+    await entry.click();
+    await expect(editor.getByLabel('Date')).toHaveValue('2026-11-22');
+    await editor.getByLabel('Workout name').fill('Discard this');
+    await editor.getByRole('button', { name: 'Cancel' }).click();
+    expect((await snapshot(request, key)).log.filter(item => item.method === 'PUT')).toEqual([]);
+    await entry.click();
+    await editor.getByLabel('Workout name').fill('Monday long run');
+    await editor.getByLabel('Date').fill('2026-11-23');
+    const save = editor.getByRole('button', { name: 'Save changes' });
+    await save.click();
+    await expect(editor.getByRole('alert')).toContainText('503');
+    await expect(editor.getByLabel('Workout name')).toHaveValue('Monday long run');
+    await save.click();
+    await expect(editor).toBeHidden();
+    await tab(page, 'Today').click();
+    await runner(page, 'Nora Vale').click();
+    await page.getByRole('button', { name: 'Next week' }).click();
+    await page.locator('.week').getByRole('button', { name: 'Edit Monday long run' }).click();
+    await expect(editor.getByLabel('Workout steps')).toHaveValue('- 4mi Z2 Pace');
+    await editor.getByLabel('Workout steps').fill('- 6mi Z2 Pace');
+    await save.click();
+    await expect(editor).toBeHidden();
+    const state = await snapshot(request, key);
+    const firstEdit = { name: 'Monday long run', start_date_local: '2026-11-23T08:30:00', end_date_local: '2026-11-24T00:00:00' };
+    const writes = state.log.filter(item => item.method === 'PUT' || item.method === 'POST');
+    expect(writes.map(({ method, path }) => [method, path])).toEqual(Array(3).fill(['PUT', '/api/v1/athlete/i41001/events/6107']));
+    expect(writes.map(({ body }) => body)).toEqual([firstEdit, firstEdit, { description: '- 6mi Z2 Pace' }]);
+    expect(state.events.i41001.find(event => event.id === 6107)).toMatchObject({
+      ...firstEdit, type: 'Run', category: 'WORKOUT', uid: 'fixture-long-run', description: '- 6mi Z2 Pace'
+    });
+    await page.reload();
+    await expect(runner(page, 'Nora Vale')).toBeVisible();
+    await tab(page, 'Plan').click();
+    await page.getByRole('button', { name: 'Edit Monday long run for Nora' }).click();
+    await expect(editor.getByLabel('Workout steps')).toHaveValue('- 6mi Z2 Pace');
+  });
+});
+
 test('live discovers coached athletes and matches today, explicit pairs and same-sport fallback', async ({ page, request }) => {
   const key = await connect(page, request);
   await expect(page.locator('.acard')).toHaveCount(2);

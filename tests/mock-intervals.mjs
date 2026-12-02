@@ -13,7 +13,7 @@ const SECOND = { id: 'i41002', name: 'Tess Reed', icu_permission: 'WRITE', icu_c
 const FOLLOWED = { id: 'i41003', name: 'Riley Moss', icu_permission: 'READ', icu_coach: false };
 const MANUAL = { id: '41004', name: 'Zoe Hart', icu_permission: 'WRITE', icu_coach: true };
 const TEXT = '- 4mi Z2 Pace';
-const MODES = ['standard', 'runner-403', 'strava', 'partial-workout', 'cleanup-429', 'no-test-steps'];
+const MODES = ['standard', 'runner-403', 'strava', 'partial-workout', 'cleanup-429', 'no-test-steps', 'edit-error'];
 
 function calendarDay(now, delta = 0){
   const day = new Date(now);
@@ -61,7 +61,9 @@ function session(now, mode){
       event(6101, 0, 'Easy four'), event(6102, -1, 'Tuesday easy'),
       event(6103, -2, 'Monday threshold'), event(6104, -2, 'Monday easy'),
       event(6106, -1, 'Pool session', { type: 'Swim', distance: 1200, description: '- 1200mtr Z2 HR' }),
-      event(6107, 4, 'Weekend long run', { distance: 12000 }),
+      event(6107, 4, 'Weekend long run', {
+        distance: 12000, start_date_local: day(4) + 'T08:30:00', end_date_local: day(5) + 'T00:00:00', uid: 'fixture-long-run'
+      }),
       event(6108, 9, 'Travel day', { category: 'NOTE', description: 'Out of town.' })
     ],
     [SECOND.id]: [event(6105, -1, 'Trail easy'), event(6109, 4, 'Sunday steady')],
@@ -137,6 +139,26 @@ async function eventRequest(req, res, url, state, profile, eventId, entry){
   if (req.method === 'GET' && !eventId) return json(res, 200, listEvents(state, profile.id, url));
   const index = events.findIndex(e => String(e.id) === eventId);
   if (req.method === 'GET' && index >= 0) return json(res, 200, events[index]);
+  if (req.method === 'PUT' && index >= 0){
+    const body = await input(req);
+    entry.body = body;
+    if (state.mode === 'edit-error' && !state.editFailed){
+      state.editFailed = true;
+      return error(res, 503, 'Temporary failure');
+    }
+    if (Object.keys(body).some(key => !['name', 'description', 'start_date_local', 'end_date_local'].includes(key)) ||
+        (body.start_date_local && body.start_date_local > (body.end_date_local || events[index].end_date_local || '9999'))){
+      return error(res, 400, 'Invalid event update');
+    }
+    const event = { ...events[index], ...body };
+    if (body.description != null){
+      event.workout_doc = workoutDoc(body.description);
+      delete event.distance;
+      delete event.moving_time;
+    }
+    events[index] = event;
+    return json(res, 200, event);
+  }
   if (req.method === 'POST' && !eventId){
     const body = await input(req);
     entry.body = body;
@@ -229,7 +251,7 @@ function start(){
       if (req.method === 'OPTIONS'){
         res.writeHead(204, {
           'Access-Control-Allow-Headers': 'authorization, content-type',
-          'Access-Control-Allow-Methods': 'GET, POST, DELETE'
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE'
         });
         return res.end();
       }

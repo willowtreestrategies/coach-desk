@@ -153,6 +153,11 @@ details.wo pre{white-space:pre-wrap;background:var(--soft);padding:10px;border-r
 .qc button{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:4px 10px;font-size:12.5px;cursor:pointer;color:var(--ink2)}
 .qc button:hover{background:var(--soft);color:var(--ink)}
 .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+.calendar-dialog{width:min(480px,calc(100% - 32px));max-height:calc(100% - 32px);padding:16px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--ink);overflow-wrap:anywhere}
+.calendar-dialog::backdrop{background:rgba(0,0,0,.55)}
+.calendar-dialog fieldset{margin:0;padding:0;border:0;min-width:0}
+.event-edit{min-height:44px;padding:2px 0;border:0;background:none;text-align:left;cursor:pointer}
+.event-edit:hover:not(:disabled) .event-name{text-decoration:underline}
 .list-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--border);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;cursor:pointer;font-size:14px}
 .list-row:first-child{border-top:0}
 .list-row .grow{flex:1;min-width:0}
@@ -165,6 +170,7 @@ details.wo pre{white-space:pre-wrap;background:var(--soft);padding:10px;border-r
 .day .dh{font-weight:700;font-size:12px;color:var(--ink2);margin-bottom:4px}
 .day .it{display:flex;gap:4px;align-items:flex-start;margin-top:4px;line-height:1.3}
 .day .it svg{flex:none;margin-top:1px}
+.day .event-edit{width:100%;align-items:center;border-radius:6px}
 @media (max-width:760px){
   .week{grid-template-columns:1fr}
   .day{min-height:0;display:flex;gap:10px;align-items:flex-start}
@@ -244,6 +250,7 @@ ol.steps li{margin:4px 0}
   <nav class="tabs" id="nav" aria-label="Main"></nav>
   <main id="view"></main>
 </div>
+<dialog id="calendar-dialog" class="calendar-dialog" aria-labelledby="calendar-title"></dialog>
 <div id="tip" role="tooltip"></div>
 <div id="toast" role="status"></div>
 
@@ -268,6 +275,7 @@ function today0(){ const x = new Date(); x.setHours(0, 0, 0, 0); return x; }
 function mondayOf(d){ const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
 function daysBetween(a, b){ return Math.round((parseYmd(ymd(b)) - parseYmd(ymd(a))) / DAY); }
 const dayKey = s => String(s || '').slice(0, 10);
+function shiftLocalDate(value, days){ return ymd(addDays(parseYmd(value), days)) + value.slice(10); }
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const first = s => String(s || '').split(' ')[0];
@@ -523,7 +531,7 @@ function friendlyError(e, subject = 'account', writing = false){
 }
 const pick = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
 const trimAct = a => pick(a, ['id', 'start_date_local', 'type', 'name', 'distance', 'moving_time', 'elapsed_time', 'average_heartrate', 'icu_training_load', 'paired_event_id', 'device_name', 'source', 'icu_rpe', '_note']);
-const trimEv = e => pick(e, ['id', 'start_date_local', 'category', 'type', 'name', 'description', 'distance', 'moving_time', 'workout_doc', 'uid']);
+const trimEv = e => pick(e, ['id', 'start_date_local', 'end_date_local', 'category', 'type', 'name', 'description', 'distance', 'moving_time', 'workout_doc', 'uid']);
 const trimW = w => pick(w, ['id', 'ctl', 'atl', 'restingHR', 'hrv', 'soreness', 'injury']);
 const athletePath = id => '/athlete/' + encodeURIComponent(id);
 const messagesPath = id => '/activity/' + encodeURIComponent(id) + '/messages';
@@ -1076,6 +1084,9 @@ function emptyAthletes(){
   if (S.loading) return '<div class="card empty">Loading your runners…</div>';
   return `<div class="card empty"><h2>No runners to show</h2><p>Runners appear after they accept your coaching relationship in Intervals.icu. Manage visibility and athlete IDs in Settings.</p><button class="btn" data-act="nav" data-view="settings">${ic('gear')} Open Settings</button></div>`;
 }
+function editEventAttrs(a, event, label){
+  return `data-act="edit-ev" data-ath="${esc(a.id)}" data-ev="${esc(event.id)}" aria-label="${esc(label)}" title="${esc(label)}" ${S.busy || S.loading ? 'disabled' : ''}`;
+}
 function weekStrip(a){
   const mon = addDays(mondayOf(today0()), 7 * S.weekOffset), tk = ymd(today0());
   let pl = 0, dn = 0, cells = '';
@@ -1085,7 +1096,7 @@ function weekStrip(a){
     const extra = dayRuns.filter(r => !a.d.actToEvent.has(r.id));
     evs.filter(x => isRun(x.e)).forEach(x => { pl += a.d.plannedDistOf(x.e); });
     dayRuns.forEach(r => { dn += +r.distance || 0; });
-    let its = evs.map(x => `<div class="it">${stIcon(x.state, 13, false)}<span>${esc(x.e.name || 'Workout')} <span class="muted">· ${ST[x.state].label}</span>${x.act ? ' · ' + distL(x.act.distance) : ''}</span></div>`).join('');
+    let its = evs.map(x => `<button class="it event-edit" ${editEventAttrs(a, x.e, 'Edit ' + (x.e.name || 'workout'))}>${stIcon(x.state, 13, false)}<span><span class="event-name">${esc(x.e.name || 'Workout')}</span> <span class="muted">· ${ST[x.state].label}</span>${x.act ? ' · ' + distL(x.act.distance) : ''}</span></button>`).join('');
     its += extra.map(r => `<div class="it">${stIcon('done', 13)}<span>${esc(r.name || 'Run')} · ${distL(r.distance)} ${a.errors.events ? '' : '<span class="muted">(unplanned)</span>'}</span></div>`).join('');
     cells += `<div class="day ${k === tk ? 'is-today' : ''}"><div class="dh">${DOW[i]} ${d.getDate()}</div><div class="its">${its || `<span class="muted">${a.errors.events ? 'Unavailable' : 'Rest'}</span>`}</div></div>`;
   }
@@ -1198,7 +1209,7 @@ function renderPlan(){
       ${P.result ? `<p class="small result" role="status">${esc(P.result)}</p>` : ''}
       <div class="hint">Shows up on their watch after the next sync, as long as they turned on workout sending in Intervals.icu.</div>
     </div>
-    <div class="card section"><h2>Coming up</h2>${up.length ? up.map(({ a, i }) => `<div class="list-row" style="cursor:default">${avatar(a, 'sm')}<span class="grow"><span class="nm">${esc(i.e.name || 'Workout')}</span><br><span class="meta">${esc(first(a.name))} · ${esc(dayLabel(i.day))}</span></span>
+    <div class="card section"><h2>Coming up</h2>${up.length ? up.map(({ a, i }) => `<div class="list-row" style="cursor:default">${avatar(a, 'sm')}<button class="grow event-edit" ${editEventAttrs(a, i.e, 'Edit ' + (i.e.name || 'workout') + ' for ' + first(a.name))}><span class="nm event-name">${esc(i.e.name || 'Workout')}</span><br><span class="meta">${esc(first(a.name))} · ${esc(dayLabel(i.day))}</span></button>
         ${S.confirmDelete === eventKey(a.id, i.e.id) ? `<span class="confirm"><button class="btn sm" data-act="del-yes" data-ath="${esc(a.id)}" data-ev="${esc(i.e.id)}" ${locked ? 'disabled' : ''}>Yes, delete</button><button class="btn ghost sm" data-act="del-no">Keep</button></span>` : `<button class="xbtn" data-act="del-ev" data-ath="${esc(a.id)}" data-ev="${esc(i.e.id)}" aria-label="Delete ${esc(i.e.name || 'workout')} for ${esc(first(a.name))}" ${locked ? 'disabled' : ''}>${ic('x')}</button>`}</div>`).join('') : '<p class="muted small">Nothing planned yet.</p>'}</div>
   </div></div>`;
 }
@@ -1377,6 +1388,7 @@ function setPlanPath(path, val){
   } else sec[p[2]] = val;
 }
 const eventKey = (athId, evId) => athId + '/' + evId;
+const eventPath = (athId, evId) => athletePath(athId) + '/events/' + encodeURIComponent(evId);
 async function createEvent(athId, body, connection){
   const event = await api(athletePath(athId) + '/events?upsertOnUid=true', { method: 'POST', body, connection });
   if (event?.id == null) throw invalidResponse();
@@ -1384,9 +1396,78 @@ async function createEvent(athId, body, connection){
 }
 async function removeEvent(athId, evId, connection){
   try {
-    await api(athletePath(athId) + '/events/' + encodeURIComponent(evId), { method: 'DELETE', connection });
+    await api(eventPath(athId, evId), { method: 'DELETE', connection });
   } catch (e) {
     if (e.status !== 404) throw e;
+  }
+}
+function showCalendarDialog(html, submit){
+  const dialog = $('#calendar-dialog');
+  dialog.innerHTML = html;
+  const form = $('form', dialog);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!S.busy && !S.loading) submit(form);
+  });
+  if (!dialog.open) dialog.showModal();
+}
+function openWorkoutEditor(athId, evId){
+  const a = byId(athId), e = a?.events.find(item => String(item.id) === String(evId));
+  if (!e || e.category !== 'WORKOUT' || S.busy || S.loading) return;
+  const name = e.name || 'Workout', description = e.description || '';
+  showCalendarDialog(`<h2 id="calendar-title">Edit workout</h2><p class="sub">${esc(a.name)}</p>
+    <form><fieldset>
+      <label class="f" for="edit-date">Date</label><input type="date" id="edit-date" name="date" value="${esc(dayKey(e.start_date_local))}" required>
+      <label class="f" for="edit-name">Workout name</label><input type="text" id="edit-name" name="name" value="${esc(name)}" required>
+      <label class="f" for="edit-steps">Workout steps</label><textarea id="edit-steps" name="steps" class="mono" rows="7" spellcheck="false" aria-describedby="edit-hint">
+${esc(description)}</textarea>
+      <div class="hint" id="edit-hint">Edit the workout text in Intervals.icu format.</div>
+      <div class="actions"><button type="button" class="btn ghost" data-act="close-calendar">Cancel</button><button class="btn primary" type="submit">Save changes</button></div>
+    </fieldset><p class="small result" role="alert" hidden></p></form>`, form => saveWorkoutEdit(a, e, form));
+}
+async function saveWorkoutEdit(a, e, form){
+  const fields = new FormData(form), date = fields.get('date'), name = fields.get('name').trim(), steps = fields.get('steps');
+  const result = $('.result', form), submit = $('button[type="submit"]', form), fieldset = $('fieldset', form);
+  result.hidden = false;
+  if (!name){ result.textContent = 'Enter a workout name.'; $('#edit-name', form).focus(); return; }
+  const changes = {};
+  const days = daysBetween(parseYmd(e.start_date_local), parseYmd(date));
+  if (days){
+    changes.start_date_local = shiftLocalDate(e.start_date_local, days);
+    if (e.end_date_local) changes.end_date_local = shiftLocalDate(e.end_date_local, days);
+  }
+  if (name !== (e.name || 'Workout').trim()) changes.name = name;
+  if (steps !== (e.description || '').replace(/\r\n?/g, '\n')) changes.description = steps;
+  if (!Object.keys(changes).length){ $('#calendar-dialog').close(); return; }
+  S.busy = 'edit';
+  fieldset.disabled = true;
+  result.hidden = true;
+  submit.textContent = 'Saving…';
+  try {
+    let updated;
+    if (isDemo()){
+      updated = { ...e, ...changes };
+      if (changes.description != null){
+        const { m, sec } = estimate(changes.description, a.d.usualPace || DEFAULT_PACE);
+        Object.assign(updated, { distance: m || null, moving_time: Math.round(sec) || null, workout_doc: null });
+      }
+    } else {
+      updated = await api(eventPath(a.id, e.id), { method: 'PUT', body: changes, connection: activeConnection() });
+      if (String(updated?.id) !== String(e.id)) throw invalidResponse();
+      updated = trimEv(updated);
+    }
+    a.events = a.events.map(item => item === e ? updated : item);
+    $('#calendar-dialog').close();
+    toast(isDemo() ? 'Demo workout updated.' : 'Workout updated.');
+  } catch (err) {
+    result.hidden = false;
+    result.textContent = friendlyError(err, 'runner', true);
+  } finally {
+    S.busy = '';
+    fieldset.disabled = false;
+    submit.textContent = 'Save changes';
+    if ($('#calendar-dialog').open) submit.focus({ preventScroll: true });
+    else { prepare(); render(); }
   }
 }
 function validPace(step){
@@ -1583,6 +1664,8 @@ document.addEventListener('click', async ev => {
     case 'p-del-sec': S.plan.sections.splice(+v.s, 1); S.plan.custom = null; render(); break;
     case 'p-reset-text': S.plan.custom = null; render(); break;
     case 'p-send': await sendWorkout(); break;
+    case 'edit-ev': openWorkoutEditor(v.ath, v.ev); break;
+    case 'close-calendar': if (!S.busy) $('#calendar-dialog').close(); break;
     case 'del-ev': S.confirmDelete = eventKey(v.ath, v.ev); render(); $('[data-act="del-yes"]')?.focus(); break;
     case 'del-no': S.confirmDelete = null; render(); break;
     case 'del-yes': await deleteEvent(v.ath, v.ev); break;
@@ -1633,6 +1716,7 @@ document.addEventListener('click', async ev => {
     case 'copy': copyText(v.target); break;
   }
 });
+$('#calendar-dialog').addEventListener('cancel', event => { if (S.busy) event.preventDefault(); });
 document.addEventListener('input', ev => {
   const el = ev.target;
   if (el.dataset.p && S.plan){
