@@ -6,7 +6,9 @@ Coach Desk puts your running group’s workouts, recent runs, and review queue i
 
 1. Ask each runner to create a free Intervals.icu account. In **Settings → Connections**, they connect Garmin, COROS, or Suunto directly and tick **Upload planned workouts**. COROS users may need to add **Intervals.icu Training Plan** to their calendar in the COROS app.
 2. Ask runners to use **Athletes → Add a coach** to send you a request. Accept the request in Intervals.icu. If you use a Supporter coaching group, add its invite link in Coach Desk **Settings** and share the **Copy message** text. Runners accept the group invitation to grant coach access. [Intervals.icu coaching groups](https://forum.intervals.icu/t/onboarding-athletes-and-coaching-groups/108864)
-3. If a runner’s access is denied, confirm the coach request and the exact athlete ID. If they see **Settings → Apps → Who can access your data using apps**, ask them to check **Your coaches**. [Intervals.icu sharing settings](https://forum.intervals.icu/t/let-your-coaches-or-followers-apps-access-your-data/133622)
+3. Ask each runner to open the **Apps** tab in Intervals.icu **Settings** and set **Who can access your data using apps** to **Your coaches**. [Intervals.icu sharing settings](https://forum.intervals.icu/t/let-your-coaches-or-followers-apps-access-your-data/133622)
+
+If a runner’s access is denied, confirm the coach request and the exact athlete ID.
 
 ## Connect Coach Desk
 

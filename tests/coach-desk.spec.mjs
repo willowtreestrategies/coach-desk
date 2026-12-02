@@ -105,7 +105,9 @@ test('demo loads five runners, flags, week navigation, chart tables and setup', 
   await checkWidth(page);
   await tab(page, 'Settings').click();
   await page.getByLabel('Your coaching group link (optional)').fill('https://intervals.icu/g/sample-runners');
-  await expect(page.getByLabel('Runner setup message')).toHaveValue(/Upload planned workouts[\s\S]*Add a coach[\s\S]*sample-runners/);
+  await expect(page.getByLabel('Runner setup message')).toHaveValue(
+    /Upload planned workouts[\s\S]*Add a coach[^\n]*sample-runners[^\n]*\n4\. In Intervals\.icu Settings, open the Apps tab and set Who can access your data using apps to Your coaches\./
+  );
   await checkWidth(page);
 });
 
