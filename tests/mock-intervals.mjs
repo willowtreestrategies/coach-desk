@@ -13,7 +13,8 @@ const SECOND = { id: 'i41002', name: 'Tess Reed', icu_permission: 'WRITE', icu_c
 const FOLLOWED = { id: 'i41003', name: 'Riley Moss', icu_permission: 'READ', icu_coach: false };
 const MANUAL = { id: '41004', name: 'Zoe Hart', icu_permission: 'WRITE', icu_coach: true };
 const TEXT = '- 4mi Z2 Pace';
-const MODES = ['standard', 'runner-403', 'strava', 'partial-workout', 'cleanup-429', 'no-test-steps', 'edit-error'];
+const FIT_FIXTURE = Buffer.from('mock FIT workout');
+const MODES = ['standard', 'runner-403', 'strava', 'partial-workout', 'cleanup-429', 'no-test-steps', 'edit-error', 'copy-error', 'file-workout'];
 
 function calendarDay(now, delta = 0){
   const day = new Date(now);
@@ -64,11 +65,14 @@ function session(now, mode){
       event(6107, 4, 'Weekend long run', {
         distance: 12000, start_date_local: day(4) + 'T08:30:00', end_date_local: day(5) + 'T00:00:00', uid: 'fixture-long-run'
       }),
-      event(6108, 9, 'Travel day', { category: 'NOTE', description: 'Out of town.' })
+      event(6108, 2, 'Travel day', { category: 'NOTE', description: 'Out of town.' })
     ],
     [SECOND.id]: [event(6105, -1, 'Trail easy'), event(6109, 4, 'Sunday steady')],
     [MANUAL.id]: []
   };
+  if (mode === 'file-workout'){
+    events[FIRST.id].push(event(6110, 3, 'Imported workout', { description: null, workout_doc: { steps: [{ duration: 600 }] } }));
+  }
   const messages = {
     i44001: [{
       id: 5101, type: 'NOTE', athlete_id: FIRST.id, activity_id: 'i44001', name: FIRST.name,
@@ -134,10 +138,14 @@ function listEvents(state, id, url){
   const categories = url.searchParams.get('category')?.split(',');
   return dateRange(state.events[id], url, 'start_date_local').filter(event => !categories || categories.includes(event.category));
 }
-async function eventRequest(req, res, url, state, profile, eventId, entry){
+async function eventRequest(req, res, url, state, profile, eventId, entry, download){
   const events = state.events[profile.id];
   if (req.method === 'GET' && !eventId) return json(res, 200, listEvents(state, profile.id, url));
   const index = events.findIndex(e => String(e.id) === eventId);
+  if (download){
+    if (req.method !== 'GET' || index < 0 || eventId !== '6110') return error(res, 404, 'Workout file not found');
+    return res.writeHead(200, { 'Content-Type': 'application/octet-stream' }).end(FIT_FIXTURE);
+  }
   if (req.method === 'GET' && index >= 0) return json(res, 200, events[index]);
   if (req.method === 'PUT' && index >= 0){
     const body = await input(req);
@@ -162,16 +170,21 @@ async function eventRequest(req, res, url, state, profile, eventId, entry){
   if (req.method === 'POST' && !eventId){
     const body = await input(req);
     entry.body = body;
-    if (!body.name || body.category !== 'WORKOUT' || body.type !== 'Run' ||
-        !/^\d{4}-\d{2}-\d{2}T00:00:00$/.test(body.start_date_local) || !body.description){
+    const fromFile = body.filename === 'workout.fit' && body.file_contents_base64 === FIT_FIXTURE.toString('base64');
+    if (!body.name || body.category !== 'WORKOUT' || !['Run', 'Swim'].includes(body.type) ||
+        !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(body.start_date_local) ||
+        !(body.description || fromFile || body.distance > 0 || body.moving_time > 0)){
       return error(res, 400, 'Invalid workout');
     }
     const previous = url.searchParams.get('upsertOnUid') === 'true' && body.uid && events.find(e => e.uid === body.uid);
-    const doc = state.mode === 'no-test-steps' && profile.id === SELF.id ? { steps: [] } : workoutDoc(body.description);
-    const event = { ...body, id: previous?.id ?? state.nextEvent++, athlete_id: profile.id, workout_doc: doc };
+    const doc = fromFile ? { steps: [{ duration: 600 }] } : workoutDoc(body.description || '');
+    const { file_contents_base64, filename, ...calendarFields } = body;
+    const event = { ...calendarFields, id: previous?.id ?? state.nextEvent++, athlete_id: profile.id,
+      workout_doc: state.mode === 'no-test-steps' && profile.id === SELF.id ? { steps: [] } : doc };
     if (previous) events[events.indexOf(previous)] = event;
     else events.push(event);
     if (state.mode === 'partial-workout' && profile.id === SECOND.id && !previous) return error(res, 503, 'Temporary failure');
+    if (state.mode === 'copy-error' && body.name === 'Tuesday easy' && !previous) return error(res, 503, 'Temporary failure');
     // Exercise the app's single-event read when the POST omits workout_doc.
     const { workout_doc, ...sample } = event;
     return json(res, 200, profile.id === SELF.id ? sample : event);
@@ -215,13 +228,13 @@ async function apiRequest(req, res, url, state){
     }
   }
 
-  const resource = pathname.match(/^\/api\/v1\/athlete\/([^/]+)(?:\/(activities|wellness|events)(?:\/([^/]+))?)?$/);
+  const resource = pathname.match(/^\/api\/v1\/athlete\/([^/]+)(?:\/(activities|wellness|events)(?:\/([^/]+)(\/download\.fit)?)?)?$/);
   if (!resource) return error(res, 404, 'Unknown endpoint');
-  const [, id, name, eventId] = resource;
+  const [, id, name, eventId, download] = resource;
   const person = athlete(id);
   if (!person || person.id === FOLLOWED.id) return error(res, 403, 'Access denied');
   if (state.mode === 'runner-403' && person.id === SECOND.id && name) return error(res, 403, 'Access denied');
-  if (name === 'events') return eventRequest(req, res, url, state, person, eventId, entry);
+  if (name === 'events') return eventRequest(req, res, url, state, person, eventId, entry, download);
   if (method !== 'GET') return error(res, 405, 'Method not allowed');
   if (name === 'activities'){
     const rows = dateRange(state.activities[person.id], url, 'start_date_local', true);

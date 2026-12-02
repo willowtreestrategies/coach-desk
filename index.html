@@ -156,6 +156,9 @@ details.wo pre{white-space:pre-wrap;background:var(--soft);padding:10px;border-r
 .calendar-dialog{width:min(480px,calc(100% - 32px));max-height:calc(100% - 32px);padding:16px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--ink);overflow-wrap:anywhere}
 .calendar-dialog::backdrop{background:rgba(0,0,0,.55)}
 .calendar-dialog fieldset{margin:0;padding:0;border:0;min-width:0}
+.copy-list{padding-left:22px;margin:8px 0 12px}
+.copy-list li+li{margin-top:6px}
+.copy-runner{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
 .event-edit{min-height:44px;padding:2px 0;border:0;background:none;text-align:left;cursor:pointer}
 .event-edit:hover:not(:disabled) .event-name{text-decoration:underline}
 .list-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--border);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;cursor:pointer;font-size:14px}
@@ -493,8 +496,8 @@ function activeConnection(){
   return connection;
 }
 function invalidResponse(){ return { message: 'Intervals.icu returned unexpected data. Check the API address and try again.' }; }
-async function api(path, { method = 'GET', body, connection = S.connection } = {}){
-  const headers = { Accept: 'application/json', Authorization: 'Basic ' + btoa('API_KEY:' + connection.key) };
+async function api(path, { method = 'GET', body, connection = S.connection, binary = false } = {}){
+  const headers = { Accept: binary ? '*/*' : 'application/json', Authorization: 'Basic ' + btoa('API_KEY:' + connection.key) };
   if (body != null) headers['Content-Type'] = 'application/json';
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);
@@ -505,6 +508,7 @@ async function api(path, { method = 'GET', body, connection = S.connection } = {
     });
     if (!res.ok) throw { status: res.status };
     if (method === 'DELETE' || res.status === 204) return null;
+    if (binary) return await res.blob();
     try { return await res.json(); } catch (e) { throw invalidResponse(); }
   } finally { clearTimeout(timeout); }
 }
@@ -531,7 +535,9 @@ function friendlyError(e, subject = 'account', writing = false){
 }
 const pick = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
 const trimAct = a => pick(a, ['id', 'start_date_local', 'type', 'name', 'distance', 'moving_time', 'elapsed_time', 'average_heartrate', 'icu_training_load', 'paired_event_id', 'device_name', 'source', 'icu_rpe', '_note']);
-const trimEv = e => pick(e, ['id', 'start_date_local', 'end_date_local', 'category', 'type', 'name', 'description', 'distance', 'moving_time', 'workout_doc', 'uid']);
+const workoutFields = ['category', 'type', 'sub_type', 'name', 'description', 'indoor', 'time_target', 'distance_target', 'load_target'];
+const workoutTotals = ['distance', 'moving_time', 'icu_training_load'];
+const trimEv = e => pick(e, ['id', 'start_date_local', 'end_date_local', ...workoutFields, ...workoutTotals, 'workout_doc', 'uid']);
 const trimW = w => pick(w, ['id', 'ctl', 'atl', 'restingHR', 'hrv', 'soreness', 'injury']);
 const athletePath = id => '/athlete/' + encodeURIComponent(id);
 const messagesPath = id => '/activity/' + encodeURIComponent(id) + '/messages';
@@ -1087,12 +1093,17 @@ function emptyAthletes(){
 function editEventAttrs(a, event, label){
   return `data-act="edit-ev" data-ath="${esc(a.id)}" data-ev="${esc(event.id)}" aria-label="${esc(label)}" title="${esc(label)}" ${S.busy || S.loading ? 'disabled' : ''}`;
 }
+function weekWorkouts(a, start){
+  const from = ymd(start), through = ymd(addDays(start, 6));
+  return a.d.evInfo.filter(workout => workout.day >= from && workout.day <= through);
+}
 function weekStrip(a){
   const mon = addDays(mondayOf(today0()), 7 * S.weekOffset), tk = ymd(today0());
+  const workouts = weekWorkouts(a, mon);
   let pl = 0, dn = 0, cells = '';
   for (let i = 0; i < 7; i++){
     const d = addDays(mon, i), k = ymd(d);
-    const evs = a.d.evInfo.filter(x => x.day === k), dayRuns = a.d.runs.filter(r => dayKey(r.start_date_local) === k);
+    const evs = workouts.filter(x => x.day === k), dayRuns = a.d.runs.filter(r => dayKey(r.start_date_local) === k);
     const extra = dayRuns.filter(r => !a.d.actToEvent.has(r.id));
     evs.filter(x => isRun(x.e)).forEach(x => { pl += a.d.plannedDistOf(x.e); });
     dayRuns.forEach(r => { dn += +r.distance || 0; });
@@ -1102,7 +1113,8 @@ function weekStrip(a){
   }
   return `<div class="section-h wk-h"><div><h2 style="margin:0">Week of ${esc(shortDate(ymd(mon)))}</h2><span class="small muted">Planned ${a.errors.events ? '—' : dist(pl)} · Done ${a.errors.activities ? '—' : dist(dn)} ${U().label}</span></div>
       <div class="chips" style="align-items:center;flex-wrap:nowrap"><button class="xbtn" data-act="week" data-d="-1" aria-label="Previous week" ${S.weekOffset <= -11 ? 'disabled' : ''}>${ic('back')}</button><button class="xbtn" data-act="week" data-d="1" aria-label="Next week" ${S.weekOffset >= (isDemo() ? 1 : 5) ? 'disabled' : ''}>${ic('next')}</button></div></div>
-    <div class="week">${cells}</div>`;
+    <div class="week">${cells}</div>
+    ${S.weekOffset === 0 ? `<div class="actions"><button class="btn sm" data-act="copy-week" data-ath="${esc(a.id)}" ${workouts.length && !S.busy && !S.loading ? '' : 'disabled'}>Copy this week to next week</button></div>` : ''}`;
 }
 function renderAthlete(){
   const a = byId(S.athleteId); if (!a) return renderToday();
@@ -1394,6 +1406,10 @@ async function createEvent(athId, body, connection){
   if (event?.id == null) throw invalidResponse();
   return trimEv(event);
 }
+async function addCalendarEvent(a, body, connection, demoFields){
+  const event = connection ? await createEvent(a.id, body, connection) : { ...body, ...demoFields, id: body.uid };
+  a.events = [...a.events.filter(item => String(item.id) !== String(event.id)), event];
+}
 async function removeEvent(athId, evId, connection){
   try {
     await api(eventPath(athId, evId), { method: 'DELETE', connection });
@@ -1409,7 +1425,8 @@ function showCalendarDialog(html, submit){
     event.preventDefault();
     if (!S.busy && !S.loading) submit(form);
   });
-  if (!dialog.open) dialog.showModal();
+  if (dialog.open) $('[autofocus]', dialog)?.focus();
+  else dialog.showModal();
 }
 function openWorkoutEditor(athId, evId){
   const a = byId(athId), e = a?.events.find(item => String(item.id) === String(evId));
@@ -1423,7 +1440,99 @@ function openWorkoutEditor(athId, evId){
 ${esc(description)}</textarea>
       <div class="hint" id="edit-hint">Edit the workout text in Intervals.icu format.</div>
       <div class="actions"><button type="button" class="btn ghost" data-act="close-calendar">Cancel</button><button class="btn primary" type="submit">Save changes</button></div>
+      ${visible().some(other => other !== a) ? `<div class="actions"><button type="button" class="btn sm" data-act="copy-one" data-ath="${esc(a.id)}" data-ev="${esc(e.id)}">Copy to other runners</button></div>` : ''}
     </fieldset><p class="small result" role="alert" hidden></p></form>`, form => saveWorkoutEdit(a, e, form));
+}
+function workoutCopy(source, target, event, days){
+  const body = { ...pick(event, workoutFields), start_date_local: shiftLocalDate(event.start_date_local, days), uid: crypto.randomUUID() };
+  if (event.end_date_local) body.end_date_local = shiftLocalDate(event.end_date_local, days);
+  const hasNativeSteps = /^\s*-\s*\S/m.test(event.description || '');
+  if (!hasNativeSteps) Object.assign(body, pick(event, workoutTotals));
+  return { source, target, event, body, needsFile: !hasNativeSteps && !!event.workout_doc?.steps?.length, copied: false };
+}
+function openWeekCopy(athId){
+  const a = byId(athId);
+  if (!a || S.weekOffset !== 0 || S.busy || S.loading) return;
+  const workouts = weekWorkouts(a, mondayOf(today0()));
+  if (!workouts.length) return;
+  showCopyPreview(workouts.map(({ e }) => workoutCopy(a, a, e, 7)), 'Copy this week to next week');
+}
+function openSingleCopy(athId, evId){
+  const source = byId(athId), event = source?.events.find(e => String(e.id) === String(evId));
+  if (!event || event.category !== 'WORKOUT' || S.busy || S.loading) return;
+  const runners = visible().filter(a => a !== source);
+  showCalendarDialog(`<h2 id="calendar-title">Copy workout to other runners</h2>
+    <p class="sub">${esc(event.name || 'Workout')} · ${esc(dayLabel(dayKey(event.start_date_local)))}</p>
+    <form><fieldset><legend class="f">Other runners</legend>
+      ${runners.map((a, index) => `<label class="copy-runner"><input type="checkbox" name="runner" value="${esc(a.id)}" ${index === 0 ? 'autofocus' : ''}>${esc(a.name)}</label>`).join('')}
+      <div class="actions"><button type="button" class="btn ghost" data-act="close-calendar">Cancel</button><button class="btn primary" type="submit">Preview copy</button></div>
+    </fieldset><p class="small result" role="alert" hidden></p></form>`, form => {
+    const ids = new FormData(form).getAll('runner'), targets = runners.filter(a => ids.includes(a.id));
+    if (!targets.length){
+      const result = $('.result', form);
+      result.hidden = false;
+      result.textContent = 'Pick at least one runner.';
+      return;
+    }
+    showCopyPreview(targets.map(a => workoutCopy(source, a, event, 0)), 'Preview workout copy');
+  });
+}
+function showCopyPreview(copies, title){
+  showCalendarDialog(`<h2 id="calendar-title">${title}</h2>
+    <ul class="copy-list">${copies.map(({ target, body }) => {
+    const date = [dayLabel(dayKey(body.start_date_local)), timeLabel(body.start_date_local)].filter(Boolean).join(' · ');
+    return `<li><b>${esc(body.name || 'Workout')}</b> · ${esc(target.name)} · ${esc(date)}</li>`;
+  }).join('')}</ul>
+    <form><fieldset><div class="actions"><button type="button" class="btn ghost" data-act="close-calendar" autofocus>Cancel</button><button type="submit" class="btn primary">Confirm copy</button></div></fieldset>
+    <p class="small result" role="alert" hidden></p></form>`, form => saveWorkoutCopies(copies, form));
+}
+async function workoutFile(source, event, connection){
+  const blob = await api(eventPath(source.id, event.id) + '/download.fit', { binary: true, connection });
+  if (!blob?.size) throw { message: 'Intervals.icu returned an empty workout file.' };
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve({ filename: 'workout.fit', file_contents_base64: reader.result.split(',')[1] });
+    reader.onerror = () => reject({ message: 'Couldn’t read the workout file.' });
+    reader.readAsDataURL(blob);
+  });
+}
+async function saveWorkoutCopies(copies, form){
+  const result = $('.result', form), submit = $('button[type="submit"]', form), fieldset = $('fieldset', form);
+  S.busy = 'copy';
+  fieldset.disabled = true;
+  result.hidden = true;
+  submit.textContent = 'Copying…';
+  const failures = [], files = new Map();
+  try {
+    const connection = isDemo() ? null : activeConnection();
+    for (const copy of copies.filter(item => !item.copied)){
+      const { source, target, event, body } = copy;
+      try {
+        if (connection && copy.needsFile && !body.file_contents_base64){
+          if (!files.has(event)) files.set(event, workoutFile(source, event, connection));
+          Object.assign(body, await files.get(event));
+        }
+        await addCalendarEvent(target, body, connection, pick(event, [...workoutTotals, 'workout_doc']));
+        copy.copied = true;
+      } catch (e) { failures.push(`${target.name} · ${body.name || 'Workout'} · ${friendlyError(e, 'runner', true)}`); }
+    }
+  } catch (e) { failures.push(friendlyError(e)); }
+  finally {
+    S.busy = '';
+    if (failures.length){
+      result.textContent = `${copies.filter(copy => copy.copied).length} of ${copies.length} copied. ${failures.join(' ')}`;
+      result.hidden = false;
+      fieldset.disabled = false;
+      submit.textContent = 'Retry copy';
+      $('[data-act="close-calendar"]', form).textContent = 'Close';
+      submit.focus();
+    } else {
+      $('#calendar-dialog').close();
+      toast(`${copies.length} workout${copies.length === 1 ? '' : 's'} copied${isDemo() ? ' in demo mode' : ''}.`);
+    }
+    prepare();
+    render();
+  }
 }
 async function saveWorkoutEdit(a, e, form){
   const fields = new FormData(form), date = fields.get('date'), name = fields.get('name').trim(), steps = fields.get('steps');
@@ -1500,12 +1609,12 @@ async function sendWorkout(){
       const uid = attempt?.revision === revision ? attempt.uid : crypto.randomUUID();
       P.attempts.set(a.id, { revision, uid });
       const body = { ...draft, uid };
-      let ev;
+      let demoFields;
       if (isDemo()){
         const e = estimate(text, a.d.usualPace || DEFAULT_PACE);
-        ev = { ...body, id: uid, distance: e.m, moving_time: Math.round(e.sec) };
-      } else ev = await createEvent(a.id, body, connection);
-      a.events = [...a.events.filter(item => item.id !== ev.id), ev];
+        demoFields = { distance: e.m, moving_time: Math.round(e.sec) };
+      }
+      await addCalendarEvent(a, body, connection, demoFields);
       P.attempts.delete(a.id);
       sent.push(a);
     } catch (e) { failed.push(a.name + ' · ' + friendlyError(e, 'runner', true)); }
@@ -1665,6 +1774,8 @@ document.addEventListener('click', async ev => {
     case 'p-reset-text': S.plan.custom = null; render(); break;
     case 'p-send': await sendWorkout(); break;
     case 'edit-ev': openWorkoutEditor(v.ath, v.ev); break;
+    case 'copy-week': openWeekCopy(v.ath); break;
+    case 'copy-one': openSingleCopy(v.ath, v.ev); break;
     case 'close-calendar': if (!S.busy) $('#calendar-dialog').close(); break;
     case 'del-ev': S.confirmDelete = eventKey(v.ath, v.ev); render(); $('[data-act="del-yes"]')?.focus(); break;
     case 'del-no': S.confirmDelete = null; render(); break;

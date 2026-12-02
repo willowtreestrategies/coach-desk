@@ -91,7 +91,7 @@ test('demo loads five runners, flags, week navigation, chart tables and setup', 
   const week = await page.getByRole('heading', { name: /Week of/ }).textContent();
   await page.getByRole('button', { name: 'Previous week' }).click();
   await expect(page.getByRole('heading', { name: /Week of/ })).not.toHaveText(week);
-  await page.getByRole('button', { name: 'Next week' }).click();
+  await page.getByRole('button', { name: 'Next week', exact: true }).click();
   await expect(page.getByRole('heading', { name: /Week of/ })).toHaveText(week);
   expect(await page.getByRole('img', { name: /last 12 weeks/ }).count()).toBe(1);
   expect(await page.getByRole('img', { name: /last 8 weeks/ }).count()).toBe(1);
@@ -230,7 +230,7 @@ test.describe('live workout editing', () => {
     await expect(editor).toBeHidden();
     await tab(page, 'Today').click();
     await runner(page, 'Nora Vale').click();
-    await page.getByRole('button', { name: 'Next week' }).click();
+    await page.getByRole('button', { name: 'Next week', exact: true }).click();
     await page.locator('.week').getByRole('button', { name: 'Edit Monday long run' }).click();
     await expect(editor.getByLabel('Workout steps')).toHaveValue('- 4mi Z2 Pace');
     await editor.getByLabel('Workout steps').fill('- 6mi Z2 Pace');
@@ -250,6 +250,104 @@ test.describe('live workout editing', () => {
     await page.getByRole('button', { name: 'Edit Monday long run for Nora' }).click();
     await expect(editor.getByLabel('Workout steps')).toHaveValue('- 6mi Z2 Pace');
   });
+});
+
+test('demo previews and copies the current week and one workout to selected runners', async ({ page }) => {
+  await runner(page, 'Maya Chen').click();
+  const copyWeek = page.getByRole('button', { name: 'Copy this week to next week' });
+  const nextWeek = page.getByRole('button', { name: 'Next week', exact: true });
+  const previousWeek = page.getByRole('button', { name: 'Previous week' });
+  const week = page.locator('.week');
+  const weekEvents = week.getByRole('button', { name: /^Edit / });
+  await copyWeek.click();
+  const preview = page.getByRole('dialog', { name: 'Copy this week to next week' });
+  await expect(preview.getByRole('listitem')).toHaveCount(5);
+  await expect(preview).toContainText('Long run · Maya Chen · Sun, Nov 29');
+  await preview.getByRole('button', { name: 'Cancel' }).click();
+  await nextWeek.click();
+  await expect(weekEvents).toHaveCount(5);
+  await previousWeek.click();
+  await copyWeek.click();
+  await preview.getByRole('button', { name: 'Confirm copy' }).click();
+  await expect(page.locator('#toast')).toHaveText('5 workouts copied in demo mode.');
+  await nextWeek.click();
+  await expect(weekEvents).toHaveCount(10);
+
+  await previousWeek.click();
+  await week.locator('.day').filter({ hasText: 'Thu 19' }).getByRole('button', { name: 'Edit Easy run' }).click();
+  await page.getByRole('button', { name: 'Copy to other runners' }).click();
+  const picker = page.getByRole('dialog', { name: 'Copy workout to other runners' });
+  await expect(picker.getByRole('checkbox', { name: 'Maya Chen' })).toHaveCount(0);
+  await picker.getByRole('checkbox', { name: 'Jordan Ellis' }).check();
+  await picker.getByRole('checkbox', { name: 'Priya Raman' }).check();
+  await picker.getByRole('button', { name: 'Preview copy' }).click();
+  const single = page.getByRole('dialog', { name: 'Preview workout copy' });
+  await expect(single.getByRole('listitem')).toHaveText(['Easy run · Jordan Ellis · Tomorrow', 'Easy run · Priya Raman · Tomorrow']);
+  await single.getByRole('button', { name: 'Confirm copy' }).click();
+  await expect(page.locator('#toast')).toHaveText('2 workouts copied in demo mode.');
+  await tab(page, 'Plan').click();
+  await expect(page.getByRole('button', { name: 'Edit Easy run for Priya', exact: true }).filter({ hasText: 'Tomorrow' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Edit Easy run for Jordan', exact: true }).filter({ hasText: 'Tomorrow' })).toHaveCount(2);
+});
+
+test.describe('live weekly copying', () => {
+  test.use({ expectedHttpErrors: { '/athlete/i41001/events': 503 } });
+  test('confirms a seven-day shift and retries just the failed copy with the same UID', async ({ page, request }) => {
+    const key = await connect(page, request, 'copy-error');
+    await runner(page, 'Nora Vale').click();
+    const copyWeek = page.getByRole('button', { name: 'Copy this week to next week' });
+    const initial = await snapshot(request, key);
+    await copyWeek.click();
+    const preview = page.getByRole('dialog', { name: 'Copy this week to next week' });
+    await expect(preview.getByRole('listitem')).toHaveCount(6);
+    await expect(preview).toContainText('Weekend long run · Nora Vale · Sun, Nov 29 · 8:30 AM');
+    await expect(preview).not.toContainText('Travel day');
+    await preview.getByRole('button', { name: 'Cancel' }).click();
+    await copyWeek.click();
+    expect((await snapshot(request, key)).log.filter(item => item.method === 'POST')).toEqual([]);
+    await preview.getByRole('button', { name: 'Confirm copy' }).click();
+    await expect(preview.getByRole('alert')).toContainText('5 of 6 copied. Nora Vale · Tuesday easy');
+    await preview.getByRole('button', { name: 'Retry copy' }).click();
+    await expect(page.locator('#toast')).toHaveText('6 workouts copied.');
+    const state = await snapshot(request, key);
+    const posts = state.log.filter(item => item.method === 'POST');
+    expect(posts).toHaveLength(7);
+    const firstTry = posts.find(item => item.body.name === 'Tuesday easy');
+    expect(posts.at(-1)).toEqual(firstTry);
+    expect(new Set(posts.map(item => item.body.uid)).size).toBe(6);
+    const original = initial.events.i41001;
+    expect(state.events.i41001.filter(event => event.id < 7100)).toEqual(original);
+    expect(state.events.i41001.filter(event => event.id >= 7100).map(event => [event.name, event.start_date_local]).sort())
+      .toEqual([
+        ['Easy four', '2026-11-25T00:00:00'], ['Monday easy', '2026-11-23T00:00:00'], ['Monday threshold', '2026-11-23T00:00:00'],
+        ['Pool session', '2026-11-24T00:00:00'], ['Tuesday easy', '2026-11-24T00:00:00'], ['Weekend long run', '2026-11-29T08:30:00']
+      ]);
+    expect(posts.find(item => item.body.name === 'Weekend long run').body).toMatchObject({ category: 'WORKOUT', end_date_local: '2026-11-30T00:00:00', description: '- 4mi Z2 Pace' });
+    expect(posts.find(item => item.body.name === 'Pool session').body.type).toBe('Swim');
+    expect(state.events.i41002).toEqual(initial.events.i41002);
+  });
+});
+
+test('live copies a workout with parsed steps only to another runner on the same date', async ({ page, request }) => {
+  const key = await connect(page, request, 'file-workout');
+  await runner(page, 'Nora Vale').click();
+  await page.locator('.week').getByRole('button', { name: 'Edit Imported workout' }).click();
+  await page.getByRole('button', { name: 'Copy to other runners' }).click();
+  const picker = page.getByRole('dialog', { name: 'Copy workout to other runners' });
+  await picker.getByRole('checkbox', { name: 'Tess Reed' }).check();
+  await picker.getByRole('button', { name: 'Preview copy' }).click();
+  const preview = page.getByRole('dialog', { name: 'Preview workout copy' });
+  await expect(preview.getByRole('listitem')).toHaveText('Imported workout · Tess Reed · Sat, Nov 21');
+  expect((await snapshot(request, key)).log.some(item => item.method === 'POST' || item.path.endsWith('/download.fit'))).toBe(false);
+  await preview.getByRole('button', { name: 'Confirm copy' }).click();
+  await expect(page.locator('#toast')).toHaveText('1 workout copied.');
+  const { log, events } = await snapshot(request, key);
+  expect(log.filter(item => item.method === 'POST' || item.path.endsWith('/download.fit'))).toMatchObject([
+    { method: 'GET', path: '/api/v1/athlete/i41001/events/6110/download.fit' },
+    { method: 'POST', path: '/api/v1/athlete/i41002/events', body: { name: 'Imported workout', start_date_local: '2026-11-21T00:00:00', filename: 'workout.fit', file_contents_base64: expect.any(String) } }
+  ]);
+  expect(events.i41002.find(event => event.name === 'Imported workout')).toMatchObject({ id: 7100, workout_doc: { steps: [{ duration: 600 }] } });
+  expect(events.i41001.filter(event => event.name === 'Imported workout').map(event => event.id)).toEqual([6110]);
 });
 
 test('live discovers coached athletes and matches today, explicit pairs and same-sport fallback', async ({ page, request }) => {
